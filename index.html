@@ -197,6 +197,9 @@
   .set-body{overflow:auto;padding:2px 22px 12px;min-height:0}
   .set-section{border-top:1px solid var(--line);padding:14px 0 8px}
   .set-sub{font-size:12.5px;font-weight:700;color:var(--brown);margin:14px 0 6px}
+  .set-note.warn{background:#fff4e5;border:1px solid #f0d6ae;color:#7a4a12;border-radius:12px;padding:10px 12px;margin:0 0 12px}
+  .tabs-ro .tabrow.ro{grid-template-columns:34px 1fr;opacity:.85}
+  .tabs-ro .ro-label{font-size:13px;color:var(--brown)}
   .tabvis{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink-soft);white-space:nowrap}
   .ex-card{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;background:#fffdf9}
   .ex-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
@@ -3048,40 +3051,7 @@ function setIconOptions(cur) {
   if (cur && list.indexOf(cur) < 0) list.push(cur);
   return list.map(n => '<option value="' + esc(n) + '"' + (n === cur ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
 }
-function renderSetTabs() {
-  const box = $('#setTabs');
-  if (!box) return;
-  box.innerHTML = state.setTabs.map((t, i) => {
-    const d = SET_TABS_DEFAULT.find(x => x.id === t.id) || { label: t.label, icon: t.icon };
-    const chips = [0, 1, 2].map(sv => '<button type="button" class="v' + sv + (Number(t.state) === sv ? ' on' : '') + '" data-st="' + sv + '" title="' + VIS_TITLE[sv] + '">'
-      + (sv === 0 ? '✓' : sv === 1 ? '👁' : '✗') + '</button>').join('');
-    return '<div class="tabrow" data-i="' + i + '">'
-      + '<span class="ord">' + (i + 1) + '</span>'
-      + '<input class="tab-label" maxlength="40" placeholder="' + esc(d.label || '') + '" value="' + esc(t.label || '') + '" title="اسم التاب">'
-      + '<select class="tab-icon" title="أيقونة التاب">' + setIconOptions(t.icon || (d.icon || '')) + '</select>'
-      + '<span class="vst wide">' + chips + '</span>'
-      + '<label class="tabvis" title="يظهر في الشريط السفلي"><input type="checkbox" data-vis="' + i + '"' + (t.visible === false ? '' : ' checked') + '> يظهر</label>'
-      + '<span class="tbtns"><button type="button" data-mv="-1" title="طلّع فوق">▲</button><button type="button" data-mv="1" title="نزّل تحت">▼</button></span>'
-      + '</div>';
-  }).join('');
-  Array.prototype.forEach.call(box.querySelectorAll('.tabrow'), (row, i) => {
-    row.querySelector('.tab-label').oninput = e => { state.setTabs[i].label = e.target.value; };
-    row.querySelector('.tab-icon').onchange = e => { state.setTabs[i].icon = e.target.value; };
-    const vis = row.querySelector('[data-vis]');
-    if (vis) vis.onchange = e => { state.setTabs[i].visible = !!e.target.checked; };
-    Array.prototype.forEach.call(row.querySelectorAll('.vst button'), b => {
-      b.onclick = () => { state.setTabs[i].state = Number(b.dataset.st); renderSetTabs(); };
-    });
-    row.querySelector('[data-mv="-1"]').onclick = () => moveSetTab(i, -1);
-    row.querySelector('[data-mv="1"]').onclick = () => moveSetTab(i, 1);
-  });
-}
-function moveSetTab(i, d) {
-  const j = i + d, a = state.setTabs;
-  if (j < 0 || j >= a.length) return;
-  const t = a[i]; a[i] = a[j]; a[j] = t;
-  renderSetTabs();
-}
+/* الشريط السفلي للعرض بس — التطبيق بيرسمه من صورة، فمفيش أي إدخال هنا بيوصل. */
 async function openSettings() {
   const u = await sb.from('app_config').select('value').eq('key', 'ui_home').limit(1);
   if (u.error) return toast('مش قادر أقرا الإعدادات: ' + u.error.message, 'err');
@@ -3139,8 +3109,13 @@ async function openSettings() {
     + '<div class="set-body">'
     + '<section class="set-section"><h4>النصوص والأسماء</h4><div class="set-grid">' + textFields + '</div></section>'
     + '<section class="set-section"><h4>الشريط السفلي</h4>'
-    + '<div class="tabhead"><span>#</span><span>اسم التاب</span><span>الأيقونة</span><span>الحالة</span><span>الترتيب</span></div>'
-    + '<div id="setTabs"></div></section>'
+    + '<div class="set-note warn">أسماء التابات وأيقوناتها وألوانها وترتيبها مش بتوصل للتطبيق دلوقتي: الشريط السفلي في التطبيق صورة جاهزة والأسماء محروقة جواها، والكود بيحط مناطق اللمس فوقها بس. عشان تتغيّر من اللوحة، التطبيق لازم يرسم الشريط بنفسه بدل الصورة — وده تغيير في التطبيق محتاج موافقة مستر أحمد.</div>'
+    + '<div class="tabhead"><span>#</span><span>اسم التاب زي ما هو في التطبيق</span></div>'
+    + '<div id="setTabs" class="tabs-ro">' + (state.setTabs || []).map((t, i) => {
+        const d = SET_TABS_DEFAULT.find(x => x.id === t.id) || { label: t.label, icon: t.icon };
+        return '<div class="tabrow ro"><span class="ord">' + (i + 1) + '</span>'
+          + '<span class="ro-label">' + esc(t.label || d.label || '') + '</span></div>';
+      }).join('') + '</div></section>'
     + '<section class="set-section"><h4>اللوجو</h4><div class="set-grid">'
     + '<label class="set-field"><span>مكان اللوجو</span><select data-logo="side">'
     + SET_LOGO_SIDES.map(p => '<option value="' + p[0] + '"' + (String(logoSide) === p[0] ? ' selected' : '') + '>' + esc(p[1]) + ' (' + p[0] + ')</option>').join('')
@@ -3214,7 +3189,6 @@ async function openSettings() {
     + '<button class="btn btn-ghost" id="setCancel">إلغاء</button>'
     + '<span class="set-msg" id="setMsg"></span></div>'
     + '</div></div>';
-  renderSetTabs();
   renderExtras();
   const exAdd = document.getElementById('exAdd');
   if (exAdd) exAdd.onclick = () => { syncExtras(); state.extras.push(deepClone(EXTRA_DEFAULT)); renderExtras(); };
@@ -3416,12 +3390,8 @@ async function saveSettings() {
   Array.prototype.forEach.call(document.querySelectorAll('#modalHost [data-hicon]'), cb => { if (cb.checked) picked.push(cb.getAttribute('data-hicon')); });
   const nextIcons = prevIcons.filter(n => picked.indexOf(n) >= 0).concat(picked.filter(n => prevIcons.indexOf(n) < 0));
 
-  /* كل تاب بيتبني فوق نسخته الأصلية عشان أي حقل مش في الشاشة (زي visible) ما يتمسحش */
-  const origTabs = Array.isArray(curChrome.tabs) ? curChrome.tabs : [];
-  const tabs = state.setTabs.map(t => {
-    const orig = origTabs.find(o => String(o.id) === String(t.id)) || {};
-    return Object.assign({}, orig, { id: String(t.id || ''), label: String(t.label || ''), icon: String(t.icon || ''), state: Number(t.state) || 0, visible: (t.visible === false ? false : true) });
-  });
+  /* الشريط السفلي: مفيش كتابة خالص. التطبيق بيرسم الشريط من صورة، فأي تعديل هنا مش بيوصل.
+     سايبين chrome.tabs زي ما هو بالحرف — لا اسم ولا أيقونة ولا ترتيب ولا حالة. */
   /* البانرات: بنكتب بس اللي اتغيّر، والباقي بيفضل زي ما هو */
   const banPatch = {};
   const b1El = document.querySelector('#modalHost [data-ban="badge1"]');
@@ -3454,7 +3424,6 @@ async function saveSettings() {
   });
 
   const nextChrome = Object.assign({}, curChrome, banPatch, {
-    tabs: tabs,
     headerIcons: nextIcons,
     headerStates: (curChrome.headerStates && typeof curChrome.headerStates === 'object' && !Array.isArray(curChrome.headerStates)) ? curChrome.headerStates : {},
     logoSide: side || SET_LOGO_DEFAULT.side,
