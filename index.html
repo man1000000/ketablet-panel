@@ -82,6 +82,14 @@
   .tn{display:flex;align-items:center;gap:5px;padding:5px 6px;border-radius:9px;border:1px solid transparent;position:relative}
   .tn:hover{background:#fbf7f0}
   .tn.sel{background:var(--gold-soft);border-color:#eadcbe}
+  .ico-btn{cursor:pointer;border-radius:6px}
+  .ico-btn:hover{background:var(--gold-soft);box-shadow:0 0 0 2px var(--gold-soft)}
+  .icon-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0 4px}
+  .icon-cell{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:#fffdf9;cursor:pointer;font:inherit;color:inherit}
+  .icon-cell:hover{border-color:var(--gold);background:#fdf6e6}
+  .icon-cell.on{border-color:var(--gold);background:var(--gold-soft);box-shadow:0 0 0 2px var(--gold-soft)}
+  .icon-cell .ic{font-size:20px;line-height:1}
+  .icon-cell .nm{font-size:11.5px;color:var(--ink-soft)}
   .tn.drop{outline:2px dashed var(--gold);outline-offset:-2px;background:#fdf6e6}
   .tn .caret{width:18px;height:18px;flex:0 0 18px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--ink-soft);border-radius:5px;font-size:11px}
   .tn .caret:hover{background:#f0e6d4}
@@ -188,6 +196,26 @@
   .set-hint{padding:0 22px 12px;margin:0;font-size:12.5px;color:var(--ink-soft);line-height:1.75}
   .set-body{overflow:auto;padding:2px 22px 12px;min-height:0}
   .set-section{border-top:1px solid var(--line);padding:14px 0 8px}
+  .set-sub{font-size:12.5px;font-weight:700;color:var(--brown);margin:14px 0 6px}
+  .ex-card{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;background:#fffdf9}
+  .ex-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .ex-head .ex-t{font-size:12px;color:var(--ink-soft);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .set-field .chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fffdf9}
+  .col-field{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fffdf9;cursor:pointer;font:inherit;color:inherit;text-align:right}
+  .col-field:hover{border-color:var(--gold);background:#fdf6e6}
+  .col-field .sw{width:22px;height:22px;border-radius:6px;border:1px solid #d9c9ab;flex:none}
+  .col-field .sw.none{background:repeating-linear-gradient(45deg,#fff,#fff 4px,#eee 4px,#eee 8px)}
+  .col-field .nm{font-size:12.5px;color:var(--ink-soft)}
+  .pal-overlay{position:fixed;inset:0;background:rgba(40,26,12,.45);display:flex;align-items:center;justify-content:center;z-index:60}
+  .pal-card{background:#fff;border-radius:16px;padding:16px 18px;max-width:640px;width:92%;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+  .pal-card h4{margin:0 0 10px;font-size:14px}
+  .pal-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-height:46vh;overflow:auto}
+  .pal-sw{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+  .pal-sw span{width:100%;height:26px;border-radius:6px;border:1px solid rgba(0,0,0,.08)}
+  .pal-sw i{font-size:10px;font-style:normal;color:var(--ink-soft)}
+  .pal-sw.on,.pal-none.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-soft)}
+  .pal-none{grid-column:span 2;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font:inherit;font-size:11.5px;padding:6px}
+  .pal-acts{display:flex;justify-content:flex-end;margin-top:10px}
   .set-section h4{margin:0 0 12px;font-size:14px;color:var(--brown)}
   .set-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
   @media (max-width:820px){ .set-grid{grid-template-columns:1fr} }
@@ -1212,6 +1240,35 @@ function renderTree() {
   host.innerHTML = '';
   roots.forEach(n => { if (nodeVisible(n)) host.appendChild(renderNode(n, 0)); });
 }
+/* أيقونة المرحلة: نفس مجموعة الأيقونات اللي التطبيق بيعرفها، ومخزّنة في tree.levels[].icon */
+function iconPicker(node) {
+  const lv = levelOf(node && node.sc && node.sc.level);
+  if (!lv) return;
+  const cur = String(lv.icon || '');
+  const host = $('#modalHost');
+  host.innerHTML = '<div class="modal"><div class="modal-card">'
+    + '<h3>أيقونة «' + esc(lv.short || lv.name || '') + '»</h3>'
+    + '<p>الأيقونة دي بتظهر على كارت المرحلة في الرئيسية. الاختيار بيتحفظ في الشجرة زي أي تعديل تاني.</p>'
+    + '<div class="icon-grid" id="iconGrid"></div>'
+    + '<div class="modal-acts"><button class="btn" id="icCancel">إلغاء</button></div></div></div>';
+  const grid = $('#iconGrid');
+  SET_ICONS.forEach(name => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'icon-cell' + (cur === name ? ' on' : '');
+    b.innerHTML = '<span class="ic">' + (ICON_EMOJI[name] || '•') + '</span><span class="nm">' + esc(ICON_LABELS[name] || name) + '</span>';
+    b.onclick = async () => {
+      if (lv.icon === name) { host.innerHTML = ''; return; }
+      lv.icon = name;
+      try { await saveTree(); } catch (e) { return toast('مش قادر يحفظ: ' + e.message, 'err'); }
+      host.innerHTML = ''; clearTreeCache(); renderTree();
+      toast('أيقونة «' + (lv.short || lv.name) + '»: ' + (ICON_LABELS[name] || name), 'ok');
+    };
+    grid.appendChild(b);
+  });
+  $('#icCancel').onclick = () => { host.innerHTML = ''; };
+  $('.modal', host).onclick = e => { if (e.target.classList.contains('modal')) host.innerHTML = ''; };
+}
+
 function renderNode(node, depth) {
   const wrap = document.createElement('div');
   const row = document.createElement('div');
@@ -1232,7 +1289,9 @@ function renderNode(node, depth) {
   caret.onclick = e => { e.stopPropagation(); toggleOpen(node.key); };
   row.appendChild(caret);
 
-  const ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = node.icon || ''; row.appendChild(ico);
+  const ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = node.icon || '';
+  if (node.type === 'level') { ico.classList.add('ico-btn'); ico.title = 'تغيير أيقونة المرحلة'; ico.onclick = e => { e.stopPropagation(); iconPicker(node); }; }
+  row.appendChild(ico);
   const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = node.label; lbl.title = node.label; row.appendChild(lbl);
   if (node.note) {
     const info = document.createElement('span'); info.className = 'ico'; info.textContent = 'ⓘ'; info.title = node.note;
@@ -2718,7 +2777,214 @@ const SET_LOGO_SIDES = [['mid', 'في النص'], ['right', 'يمين'], ['left'
 const SET_LOGO_Y = [0, 100];
 const SET_LOGO_SIZE = [80, 320];
 const SET_ICONS = ['home', 'store', 'pen', 'books', 'print', 'bookmark', 'doc', 'bell', 'user', 'play', 'folder', 'eye', 'globe', 'book', 'camera', 'rotate', 'heart'];
+const ICON_LABELS = { home: 'الرئيسية', store: 'المتجر', pen: 'قلم', books: 'كتب', print: 'طباعة', bookmark: 'علامة', doc: 'مستند', bell: 'جرس', user: 'شخص', play: 'تشغيل', folder: 'مجلد', eye: 'عين', globe: 'كرة أرضية', book: 'كتاب', camera: 'كاميرا', rotate: 'تدوير', heart: 'قلب' };
+const ICON_EMOJI = { pen: '✏️', doc: '📄', books: '📚', user: '🎓', home: '🏠', store: '🛍️', print: '🖨️', bookmark: '🔖', bell: '🔔', play: '▶️', folder: '📁', eye: '👁', globe: '🌍', book: '📖', camera: '📷', rotate: '↻', heart: '❤️' };
 const SET_HEADER_ICONS = ['fav', 'bell', 'clock', 'account'];
+const PALETTE = [
+  ['#3A2314', 'بني غامق'],
+  ['#5A3A22', 'بني'],
+  ['#8A6A4A', 'بني فاتح'],
+  ['#C9993F', 'ذهبي غامق'],
+  ['#E8C877', 'ذهبي'],
+  ['#F3E3BE', 'كريمي'],
+  ['#FCF7ED', 'أبيض كريمي'],
+  ['#7A1F1F', 'أحمر غامق'],
+  ['#B23A2E', 'أحمر'],
+  ['#D9564A', 'أحمر فاتح'],
+  ['#E98C7E', 'أحمر وردي'],
+  ['#F4C3B8', 'وردي فاتح'],
+  ['#7A2E12', 'بني محمر'],
+  ['#E06A1F', 'برتقالي'],
+  ['#1F4D3A', 'أخضر غامق'],
+  ['#2E7D5B', 'أخضر'],
+  ['#4FA97F', 'أخضر فاتح'],
+  ['#8FD3B4', 'أخضر نعناعي'],
+  ['#CFEBDD', 'أخضر باهت'],
+  ['#1B3A5C', 'أزرق غامق'],
+  ['#2A5F8F', 'أزرق'],
+  ['#3F86C4', 'أزرق فاتح'],
+  ['#7FB6E0', 'أزرق سماوي'],
+  ['#CBE2F2', 'أزرق باهت'],
+  ['#3B2A5C', 'بنفسجي غامق'],
+  ['#5A3F8F', 'بنفسجي'],
+  ['#7E5FB8', 'بنفسجي فاتح'],
+  ['#B49BE0', 'ليلكي'],
+  ['#E0D6F5', 'ليلكي باهت'],
+  ['#5C3A1E', 'كراميل'],
+  ['#8A5A2E', 'بني عسلي'],
+  ['#B87A3E', 'عسلي'],
+  ['#E0A45C', 'عسلي فاتح'],
+  ['#F5D2A0', 'بيج'],
+  ['#7A2E5C', 'نبيتي'],
+  ['#B04A8A', 'موف'],
+  ['#D97FB4', 'وردي'],
+  ['#F2BFD9', 'وردي باهت'],
+  ['#2E5C5C', 'أخضر مزرق غامق'],
+  ['#4F9E9E', 'تركواز'],
+  ['#8FD1D1', 'تركواز فاتح'],
+  ['#20201F', 'أسود'],
+  ['#4A4A46', 'رمادي غامق'],
+  ['#8C8C86', 'رمادي'],
+  ['#D8D6CF', 'رمادي فاتح'],
+  ['#4A2E12', 'بني البانر الافتراضي']
+];
+
+/* ألوان التطبيق = أرقام في قائمة ثابتة (0–45). المخزّن هو الرقم، مش اللون. -1 = من غير لون (الافتراضي). */
+function palHas(i) { const n = Number(i); return Number.isFinite(n) && n >= 0 && n < PALETTE.length; }
+/* ===== البانرات الإضافية (chrome.extras) =====
+   الشكل من الباني بالحرف: text, floor, ink, w, h, scale, ox, oy, badge, img, icon, state, shape.
+   ترتيب المصفوفة = ترتيب الظهور. مفيش لينك ولا لون شارة منفصل — التطبيق مش بيعملهم. */
+const EXTRA_DEFAULT = { text: 'بانر جديد', floor: 5, ink: 0, w: 0, h: 0, scale: 100, ox: 0, oy: 0, badge: '', img: null, icon: 'bookmark', state: 0, shape: 'rect' };
+const EXTRA_SHAPES = [['rect', 'مستطيل'], ['round', 'حواف مدوّرة']];
+const EXTRA_STATES = [[0, 'ظاهر'], [1, 'باهت (مش بيتفتح)'], [2, 'مخفي']];
+function extraFieldHtml(i, key, label, type, opts) {
+  const v = state.extras[i] ? state.extras[i][key] : '';
+  if (type === 'select') {
+    return '<label class="set-field"><span>' + esc(label) + '</span><select data-ex="' + i + '.' + key + '">'
+      + opts.map(o => '<option value="' + o[0] + '"' + (String(v) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('')
+      + '</select></label>';
+  }
+  return '<label class="set-field"><span>' + esc(label) + '</span><input data-ex="' + i + '.' + key + '" value="' + esc(v == null ? '' : String(v)) + '"></label>';
+}
+function renderExtras() {
+  const box = document.getElementById('extrasBox');
+  if (!box) return;
+  if (!state.extras.length) { box.innerHTML = '<div class="set-note">مفيش بانرات إضافية دلوقتي.</div>'; return; }
+  box.innerHTML = state.extras.map((b, i) => {
+    return '<div class="ex-card">'
+      + '<div class="ex-head"><b>بانر ' + arNum(i + 1) + '</b><span class="ex-t">' + esc(String(b.text || '').slice(0, 30) || 'بدون نص') + '</span>'
+      + '<span class="grow"></span>'
+      + '<button type="button" class="btn btn-sm" data-exmv="-1" data-i="' + i + '" title="طلّع فوق">▲</button>'
+      + '<button type="button" class="btn btn-sm" data-exmv="1" data-i="' + i + '" title="نزّل تحت">▼</button>'
+      + '<button type="button" class="btn btn-sm btn-danger" data-exdel="' + i + '" title="احذف البانر">🗑</button></div>'
+      + '<div class="set-grid">'
+      + extraFieldHtml(i, 'text', 'النص', 'text')
+      + extraFieldHtml(i, 'badge', 'الشارة (فاضية = مفيش)', 'text')
+      + extraFieldHtml(i, 'icon', 'الأيقونة (لما مفيش صورة)', 'select', SET_ICONS.map(n => [n, ICON_LABELS[n] || n]))
+      + extraFieldHtml(i, 'state', 'الحالة', 'select', EXTRA_STATES)
+      + extraFieldHtml(i, 'shape', 'الشكل', 'select', EXTRA_SHAPES)
+      + extraFieldHtml(i, 'scale', 'التكبير ٪', 'text')
+      + extraFieldHtml(i, 'w', 'العرض (٠ = عرض الشاشة)', 'text')
+      + extraFieldHtml(i, 'h', 'الارتفاع (٠ = حسب المحتوى)', 'text')
+      + extraFieldHtml(i, 'ox', 'إزاحة أفقية', 'text')
+      + extraFieldHtml(i, 'oy', 'إزاحة رأسية', 'text')
+      + extraFieldHtml(i, 'img', 'رابط صورة (اختياري)', 'text')
+      + colFieldHtml('chrome.extras.' + i + '.floor', 'لون الأرضية', b.floor)
+      + colFieldHtml('chrome.extras.' + i + '.ink', 'لون الحبر (النص والشارة)', b.ink)
+      + '</div></div>';
+  }).join('');
+  Array.prototype.forEach.call(box.querySelectorAll('.col-field'), b => { b.onclick = e => { e.preventDefault(); openPalette(b); }; });
+  Array.prototype.forEach.call(box.querySelectorAll('[data-exmv]'), b => {
+    b.onclick = () => { syncExtras(); const i = Number(b.getAttribute('data-i')), d = Number(b.getAttribute('data-exmv')); const j = i + d; if (j < 0 || j >= state.extras.length) return; const t = state.extras[i]; state.extras[i] = state.extras[j]; state.extras[j] = t; renderExtras(); };
+  });
+  Array.prototype.forEach.call(box.querySelectorAll('[data-exdel]'), b => {
+    b.onclick = () => { syncExtras(); state.extras.splice(Number(b.getAttribute('data-exdel')), 1); renderExtras(); };
+  });
+}
+function syncExtras() {
+  Array.prototype.forEach.call(document.querySelectorAll('#extrasBox [data-ex]'), el => {
+    const p = el.getAttribute('data-ex').split('.');
+    const i = Number(p[0]), k = p[1];
+    if (!state.extras[i]) return;
+    const raw = String(el.value == null ? '' : el.value);
+    if (k === 'floor' || k === 'ink') return;                    /* الألوان بتتجمع في الحفظ */
+    if (k === 'state') { state.extras[i][k] = Number(raw) || 0; return; }
+    if (k === 'scale' || k === 'w' || k === 'h') { const n = Number(raw.replace(/[^\d-]/g, '')); state.extras[i][k] = isFinite(n) ? Math.round(n) : 0; return; }
+    if (k === 'ox' || k === 'oy') { const n = Number(raw.replace(/[^\d.-]/g, '')); state.extras[i][k] = isFinite(n) ? n : 0; return; }
+    if (k === 'img') { state.extras[i][k] = raw.trim() === '' ? null : raw.trim(); return; }
+    state.extras[i][k] = raw;
+  });
+}
+
+/* بانر شاشة الصفوف (books.top / books.bottom): نفس حقول التطبيق بالحرف */
+function bookBannerBlock(prefix, title, cfg) {
+  const c = cfg || {};
+  const val = k => (c[k] == null ? '' : String(c[k]));
+  return '<div class="set-sub">' + esc(title) + '</div><div class="set-grid">'
+    + '<label class="set-field"><span>يظهر</span><span class="chk"><input type="checkbox" data-bp="' + prefix + '.on"' + (c.on ? ' checked' : '') + '> بانر ' + esc(title.replace('بانر ', '')) + '</span></label>'
+    + '<label class="set-field"><span>النص</span><input data-bp="' + prefix + '.text" maxlength="40" placeholder="نص البانر" value="' + esc(val('text')) + '"></label>'
+    + '<label class="set-field"><span>الشارة</span><input data-bp="' + prefix + '.badge" maxlength="20" placeholder="مثال: جديد" value="' + esc(val('badge')) + '"></label>'
+    + '<label class="set-field"><span>اتجاه التدرّج</span><select data-bp="' + prefix + '.gradDir">'
+    + ['', 'h', 'v'].map(v => '<option value="' + v + '"' + (val('gradDir') === v ? ' selected' : '') + '>' + (v === '' ? 'زي ما هو' : v === 'h' ? 'أفقي' : 'رأسي') + '</option>').join('')
+    + '</select></label>'
+    + '<label class="set-field"><span>سُمك الإطار (٠–٢٠)</span><input data-bp="' + prefix + '.bd" inputmode="numeric" placeholder="زي ما هو" value="' + esc(val('bd')) + '"></label>'
+    + '<label class="set-field"><span>التكبير ٪</span><input data-bp="' + prefix + '.scale" inputmode="numeric" placeholder="100" value="' + esc(val('scale')) + '"></label>'
+    + '<label class="set-field"><span>العرض (٠ = تلقائي)</span><input data-bp="' + prefix + '.w" inputmode="numeric" placeholder="0" value="' + esc(val('w')) + '"></label>'
+    + '<label class="set-field"><span>الارتفاع (٠ = تلقائي)</span><input data-bp="' + prefix + '.h" inputmode="numeric" placeholder="0" value="' + esc(val('h')) + '"></label>'
+    + colFieldHtml(prefix + '.floor', 'لون الأرضية', c.floor)
+    + colFieldHtml(prefix + '.ink', 'لون الحبر (النص والشارة)', c.ink)
+    + colFieldHtml(prefix + '.grad2', 'لون التدرّج', c.grad2)
+    + colFieldHtml(prefix + '.bdColor', 'لون الإطار', c.bdColor)
+    + '</div>';
+}
+
+function colFieldHtml(path, label, cur) {
+  const idx = Number(cur);
+  const has = palHas(idx);
+  const bg = has ? PALETTE[idx][0] : '#ffffff';
+  const nm = has ? (PALETTE[idx][1] + ' (' + idx + ')') : 'من غير لون (افتراضي)';
+  return '<label class="set-field"><span>' + esc(label) + '</span>'
+    + '<button type="button" class="col-field" data-col="' + esc(path) + '" data-orig="' + (has ? idx : -1) + '" data-cur="' + (has ? idx : -1) + '">'
+    + '<span class="sw' + (has ? '' : ' none') + '" style="background:' + bg + '"></span>'
+    + '<span class="nm">' + esc(nm) + '</span></button></label>';
+}
+function deepClone(o) { return JSON.parse(JSON.stringify(o == null ? {} : o)); }
+function setPath(obj, path, val) {
+  const parts = String(path).split('.');
+  let o = obj;
+  for (let i = 0; i < parts.length - 1; i++) {
+    const k = parts[i];
+    if (o[k] == null || typeof o[k] !== 'object') o[k] = /^\d+$/.test(parts[i + 1]) ? [] : {};
+    o = o[k];
+  }
+  o[parts[parts.length - 1]] = val;
+}
+function openPalette(btn) {
+  const cur = Number(btn.getAttribute('data-cur'));
+  const ov = document.createElement('div');
+  ov.className = 'pal-overlay';
+  let html = '<div class="pal-card"><h4>اختار اللون</h4><div class="pal-grid">';
+  html += '<button type="button" class="pal-none' + (cur === -1 ? ' on' : '') + '" data-i="-1">من غير لون<br><small>افتراضي</small></button>';
+  PALETTE.forEach((pp, i) => {
+    html += '<button type="button" class="pal-sw' + (i === cur ? ' on' : '') + '" data-i="' + i + '" title="' + esc(pp[1]) + '"><span style="background:' + pp[0] + '"></span><i>' + i + '</i></button>';
+  });
+  html += '</div><div class="pal-acts"><button type="button" class="btn" id="palClose">إغلاق</button></div></div>';
+  ov.innerHTML = html;
+  $('#modalHost').appendChild(ov);
+  const close = () => ov.remove();
+  ov.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-i]');
+    if (b) {
+      const i = Number(b.getAttribute('data-i'));
+      btn.setAttribute('data-cur', i);
+      const sw = btn.querySelector('.sw'), nm = btn.querySelector('.nm');
+      const has = palHas(i);
+      sw.style.background = has ? PALETTE[i][0] : '#ffffff';
+      sw.className = 'sw' + (has ? '' : ' none');
+      nm.textContent = has ? (PALETTE[i][1] + ' (' + i + ')') : 'من غير لون (افتراضي)';
+      close(); return;
+    }
+    if (ev.target === ov || ev.target.id === 'palClose') close();
+  });
+}
+
+/* حقول حجم ومكان البانر — نفس أسماء الحقول اللي التطبيق بيقراها */
+const BAN_SIZE_FIELDS = [
+  { ban: 'b1', key: 'w', k: 'b1w', label: 'عرض بانر الهيدر (٠ = تلقائي)', ph: '0' },
+  { ban: 'b1', key: 'h', k: 'b1h', label: 'ارتفاع بانر الهيدر (٠ = تلقائي)', ph: '0' },
+  { ban: 'b1', key: 'scale', k: 'b1s', label: 'تكبير بانر الهيدر ٪', ph: '100' },
+  { ban: 'b1', key: 'x', k: 'b1x', label: 'إزاحة أفقية — الهيدر', ph: '0' },
+  { ban: 'b1', key: 'y', k: 'b1y', label: 'إزاحة رأسية — الهيدر', ph: '0' },
+  { ban: 'b2', key: 'w', k: 'b2w', label: 'عرض بانر المراحل (٠ = تلقائي)', ph: '0' },
+  { ban: 'b2', key: 'h', k: 'b2h', label: 'ارتفاع بانر المراحل (٠ = تلقائي)', ph: '0' },
+  { ban: 'b2', key: 'scale', k: 'b2s', label: 'تكبير بانر المراحل ٪', ph: '100' },
+  { ban: 'b2', key: 'x', k: 'b2x', label: 'إزاحة أفقية — المراحل', ph: '0' },
+  { ban: 'b2', key: 'y', k: 'b2y', label: 'إزاحة رأسية — المراحل', ph: '0' }
+];
+
+/* قيم مقروءة من التطبيق نفسه: list / grid / round / square / circle / oval / hexagon */
+const SET_STAGE_SHAPES = [['list', 'قائمة — كارت عريض في سطر'], ['grid', 'شبكة — كروت جوه بعض']];
+const SET_CARD_SHAPES = [['round', 'دائري'], ['square', 'مربع'], ['circle', 'دائرة'], ['oval', 'بيضاوي'], ['hexagon', 'سداسي']];
 const SET_PRICES = [
   { k: 'colorDouble', label: 'ألوان — وش وضهر', def: 65 },
   { k: 'colorSingle', label: 'ألوان — وش بس', def: 60 },
@@ -2791,7 +3057,25 @@ async function openSettings() {
   const logoSide = String(chrome.logoSide || oldLogo.side || SET_LOGO_DEFAULT.side);
   const logoY = (chrome.logoY != null) ? chrome.logoY : (oldLogo.y != null ? oldLogo.y : SET_LOGO_DEFAULT.y);
   const logoSize = (chrome.logoSize != null) ? chrome.logoSize : (oldLogo.size != null ? oldLogo.size : SET_LOGO_DEFAULT.size);
+  state.extras = deepClone(Array.isArray(chrome.extras) ? chrome.extras : []);
   const curIcons = Array.isArray(chrome.headerIcons) ? chrome.headerIcons.map(String) : SET_HEADER_ICONS.slice();
+  /* شكل كروت الرئيسية — حقول موجودة أصلًا في ui_home والتطبيق بيقراها */
+  const cardCur = {
+    stagesShape: String(ui.stagesShape || 'list'),
+    perRow: (ui.perRow == null ? 3 : Number(ui.perRow)),
+    rows: (ui.rows == null ? 0 : Number(ui.rows)),
+    cardShape: String(ui.cardShape || 'round')
+  };
+  /* البانرات — نفس الحقول اللي التطبيق بيرسمها (chrome.banner* / chrome.banner2*) */
+  const banCur = {
+    badge1: (chrome.bannerBadgeText == null ? '' : String(chrome.bannerBadgeText)),
+    badge2: (chrome.banner2BadgeText == null ? '' : String(chrome.banner2BadgeText)),
+    grad2Dir: (chrome.banner2GradDir == null ? '' : String(chrome.banner2GradDir)),
+    frame2W: (chrome.banner2FrameW == null ? '' : String(chrome.banner2FrameW)),
+    b1: { w: chrome.b1W, h: chrome.b1H, scale: chrome.b1Scale, x: chrome.b1X, y: chrome.b1Y },
+    b2: { w: chrome.b2W, h: chrome.b2H, scale: chrome.b2Scale, x: chrome.b2X, y: chrome.b2Y }
+  };
+  const numOrEmpty = v => (v == null ? '' : String(v));
 
   const textFields = SET_TEXTS.map(t =>
     '<label class="set-field"><span>' + esc(t.label) + '</span>'
@@ -2824,6 +3108,52 @@ async function openSettings() {
     + '</div></div>'
     + '<div class="set-note">فاصل الشريط (divider): محفوظ زي ما هو (' + (chrome.divider === false ? 'مقفول' : 'مفتوح') + ') — التطبيق هيربطه بعدين.</div>'
     + '</section>'
+    + '<section class="set-section"><h4>البانرات</h4><div class="set-grid">'
+    + '<label class="set-field"><span>نص شارة بانر الهيدر</span><input data-ban="badge1" maxlength="20" placeholder="مثال: خصم ٢٥٪" value="' + esc(banCur.badge1) + '"></label>'
+    + '<label class="set-field"><span>نص شارة بانر المراحل</span><input data-ban="badge2" maxlength="20" placeholder="مثال: خصم ٣٠٪" value="' + esc(banCur.badge2) + '"></label>'
+    + '<label class="set-field"><span>اتجاه تدرّج بانر المراحل</span><select data-ban="grad2Dir">'
+    + '<option value=""' + (banCur.grad2Dir === '' ? ' selected' : '') + '>زي ما هو</option>'
+    + '<option value="h"' + (banCur.grad2Dir === 'h' ? ' selected' : '') + '>أفقي</option>'
+    + '<option value="v"' + (banCur.grad2Dir === 'v' ? ' selected' : '') + '>رأسي</option>'
+    + '</select></label>'
+    + '<label class="set-field"><span>سُمك إطار بانر المراحل (٠–٢٠)</span><input data-ban="frame2W" inputmode="numeric" placeholder="زي ما هو" value="' + esc(banCur.frame2W) + '"></label>'
+    + '</div>'
+    + '<div class="set-sub">حجم البانر ومكانه</div><div class="set-grid">'
+    + BAN_SIZE_FIELDS.map(f => '<label class="set-field"><span>' + esc(f.label) + '</span><input data-bansize="' + f.k + '" inputmode="numeric" placeholder="' + esc(f.ph) + '" value="' + esc(numOrEmpty(banCur[f.ban][f.key])) + '"></label>').join('')
+    + '</div><div class="set-note">٠ في العرض/الارتفاع = حسب المحتوى، ١٠٠ في التكبير = زي ما هو، والإزاحة ٠ = مكانها الحالي.</div>'
+    + '<div class="set-sub">ألوان البانرات</div><div class="set-grid">'
+    + colFieldHtml('chrome.bannerFloor', 'أرضية بانر الهيدر', chrome.bannerFloor)
+    + colFieldHtml('chrome.bannerInk', 'حبر بانر الهيدر (النص والشارة)', chrome.bannerInk)
+    + colFieldHtml('chrome.banner2Floor', 'أرضية بانر المراحل', chrome.banner2Floor)
+    + colFieldHtml('chrome.banner2Ink', 'حبر بانر المراحل', chrome.banner2Ink)
+    + colFieldHtml('chrome.banner2Grad', 'تدرّج بانر المراحل', chrome.banner2Grad)
+    + colFieldHtml('chrome.banner2Frame', 'إطار بانر المراحل', chrome.banner2Frame)
+    + '</div>'
+    + '<div class="set-sub">ألوان كروت الصفوف</div><div class="set-grid">'
+    + (Array.isArray((ui.books || {}).cards) ? ui.books.cards.map((c, i) => {
+        const nm = String(((c.cfg || {}).name) || c.key || ('كارت ' + (i + 1))).trim();
+        return colFieldHtml('books.cards.' + i + '.cfg.nameColor', 'اسم الكارت — ' + nm, (c.cfg || {}).nameColor)
+          + colFieldHtml('books.cards.' + i + '.cfg.cardColor', 'الكارت — ' + nm, (c.cfg || {}).cardColor)
+          + colFieldHtml('books.cards.' + i + '.cfg.iconColor', 'أيقونة — ' + nm, (c.cfg || {}).iconColor);
+      }).join('') : '')
+    + '</div><div class="set-note">دي الألوان الوحيدة اللي التطبيق بيرسمها فعلًا (بانرات الرئيسية وكروت شاشة الصفوف). كل لون بيتخزن رقم من قائمة التطبيق (٠–٤٥)، و«من غير لون» معناها يسيب الافتراضي.</div>'
+    + '<div class="set-sub">بانرات شاشة الصفوف</div>'
+    + bookBannerBlock('books.top', 'بانر فوق', (ui.books || {}).top)
+    + bookBannerBlock('books.bottom', 'بانر تحت', (ui.books || {}).bottom)
+    + '<div class="set-sub">البانرات الإضافية</div>'
+    + '<div id="extrasBox"></div>'
+    + '<div style="margin:8px 0 4px"><button type="button" class="btn btn-sm" id="exAdd">＋ بانر إضافي</button></div>'
+    + '<div class="set-note">دي حقول البانر اللي التطبيق بيرسمها فعلًا. الخانة اللي تسيبها زي ما هي مش بتتكتب. البانر الإضافي مالوش لينك ولا لون شارة منفصل — التطبيق مش بيعملهم.</div></section>'
+    + '<section class="set-section"><h4>شكل كروت الرئيسية</h4><div class="set-grid">'
+    + '<label class="set-field"><span>عرض المراحل</span><select data-card="stagesShape">'
+    + SET_STAGE_SHAPES.map(o => '<option value="' + o[0] + '"' + (cardCur.stagesShape === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('')
+    + '</select></label>'
+    + '<label class="set-field"><span>عدد الكروت في السطر (١–٦)</span><input data-card="perRow" inputmode="numeric" placeholder="3" value="' + esc(String(cardCur.perRow)) + '"></label>'
+    + '<label class="set-field"><span>عدد الصفوف (٠ = تلقائي)</span><input data-card="rows" inputmode="numeric" placeholder="0" value="' + esc(String(cardCur.rows)) + '"></label>'
+    + '<label class="set-field"><span>شكل الكارت</span><select data-card="cardShape">'
+    + SET_CARD_SHAPES.map(o => '<option value="' + o[0] + '"' + (cardCur.cardShape === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('')
+    + '</select></label>'
+    + '</div><div class="set-note">دي نفس القيم اللي التطبيق بيقراها من ui_home (stagesShape / perRow / rows / cardShape). سيب أي خانة زي ما هي = مفيش تغيير.</div></section>'
     + '<section class="set-section"><h4>أسعار الطباعة</h4><div class="set-grid">' + priceFields + '</div></section>'
     + '</div>'
     + '<div class="set-foot"><button class="btn btn-primary" id="setSave">حفظ</button>'
@@ -2831,6 +3161,10 @@ async function openSettings() {
     + '<span class="set-msg" id="setMsg"></span></div>'
     + '</div></div>';
   renderSetTabs();
+  renderExtras();
+  const exAdd = document.getElementById('exAdd');
+  if (exAdd) exAdd.onclick = () => { syncExtras(); state.extras.push(deepClone(EXTRA_DEFAULT)); renderExtras(); };
+  Array.prototype.forEach.call(document.querySelectorAll('#modalHost .col-field'), b => { b.onclick = e => { e.preventDefault(); openPalette(b); }; });
   $('#setCancel').onclick = () => { host.innerHTML = ''; };
   $('#setSave').onclick = () => saveSettings();
 }
@@ -3029,7 +3363,38 @@ async function saveSettings() {
   const nextIcons = prevIcons.filter(n => picked.indexOf(n) >= 0).concat(picked.filter(n => prevIcons.indexOf(n) < 0));
 
   const tabs = state.setTabs.map(t => ({ id: String(t.id || ''), label: String(t.label || ''), icon: String(t.icon || ''), state: Number(t.state) || 0 }));
-  const nextChrome = Object.assign({}, curChrome, {
+  /* البانرات: بنكتب بس اللي اتغيّر، والباقي بيفضل زي ما هو */
+  const banPatch = {};
+  const b1El = document.querySelector('#modalHost [data-ban="badge1"]');
+  const b2El = document.querySelector('#modalHost [data-ban="badge2"]');
+  const gdEl = document.querySelector('#modalHost [data-ban="grad2Dir"]');
+  const fwEl = document.querySelector('#modalHost [data-ban="frame2W"]');
+  const b1v = b1El ? String(b1El.value || '').trim() : '';
+  const b2v = b2El ? String(b2El.value || '').trim() : '';
+  if (b1v.length > 20 || b2v.length > 20) bad = bad || 'نص الشارة أطول من ٢٠ حرف';
+  if (b1El && b1v !== String(curChrome.bannerBadgeText == null ? '' : curChrome.bannerBadgeText)) banPatch.bannerBadgeText = b1v;
+  if (b2El && b2v !== String(curChrome.banner2BadgeText == null ? '' : curChrome.banner2BadgeText)) banPatch.banner2BadgeText = b2v;
+  const gd = gdEl ? String(gdEl.value || '').trim() : '';
+  if (gd && gd !== 'h' && gd !== 'v') bad = bad || 'اتجاه التدرّج لازم أفقي أو رأسي';
+  if (gd) banPatch.banner2GradDir = gd;
+  const fw = fwEl ? intOrNull(fwEl.value) : null;
+  if (fwEl && Number.isNaN(fw)) bad = bad || 'سُمك الإطار لازم رقم صحيح';
+  else if (fwEl && fw != null && (fw < 0 || fw > 20)) bad = bad || 'سُمك الإطار لازم بين ٠ و٢٠';
+  if (fw != null) banPatch.banner2FrameW = fw;
+  const CHROME_KEY = { b1w: 'b1W', b1h: 'b1H', b1s: 'b1Scale', b1x: 'b1X', b1y: 'b1Y', b2w: 'b2W', b2h: 'b2H', b2s: 'b2Scale', b2x: 'b2X', b2y: 'b2Y' };
+  BAN_SIZE_FIELDS.forEach(f => {
+    const el = document.querySelector('#modalHost [data-bansize="' + f.k + '"]');
+    if (!el) return;
+    const cur = curChrome[CHROME_KEY[f.k]];
+    const raw = String(el.value == null ? '' : el.value).trim();
+    if (raw === '') return;                        /* فاضي = ما بنكتبش */
+    if (String(raw) === String(cur == null ? '' : cur)) return;   /* ما اتغيّرش */
+    const n = intOrNull(raw);
+    if (Number.isNaN(n)) { bad = bad || ('«' + f.label + '» لازم رقم صحيح'); return; }
+    banPatch[CHROME_KEY[f.k]] = n;
+  });
+
+  const nextChrome = Object.assign({}, curChrome, banPatch, {
     tabs: tabs,
     headerIcons: nextIcons,
     headerStates: (curChrome.headerStates && typeof curChrome.headerStates === 'object' && !Array.isArray(curChrome.headerStates)) ? curChrome.headerStates : {},
@@ -3042,7 +3407,91 @@ async function saveSettings() {
 
   if (bad) return setMsg(bad, 'err');
 
-  const nextUi = Object.assign({}, curUi, { texts: nextTexts, chrome: nextChrome });
+  /* شكل الكروت */
+  const elShape = document.querySelector('#modalHost [data-card="stagesShape"]');
+  const elPerRow = document.querySelector('#modalHost [data-card="perRow"]');
+  const elRows = document.querySelector('#modalHost [data-card="rows"]');
+  const elCard = document.querySelector('#modalHost [data-card="cardShape"]');
+  const nShape = elShape ? String(elShape.value || '').trim() : 'list';
+  if (SET_STAGE_SHAPES.every(o => o[0] !== nShape)) bad = bad || 'عرض المراحل لازم يكون list أو grid';
+  const nPerRow = elPerRow ? intOrNull(elPerRow.value) : null;
+  if (elPerRow && Number.isNaN(nPerRow)) bad = bad || 'عدد الكروت في السطر لازم رقم صحيح';
+  else if (elPerRow && nPerRow != null && (nPerRow < 1 || nPerRow > 6)) bad = bad || 'عدد الكروت في السطر لازم بين ١ و٦';
+  const nRows = elRows ? intOrNull(elRows.value) : null;
+  if (elRows && Number.isNaN(nRows)) bad = bad || 'عدد الصفوف لازم رقم صحيح';
+  else if (elRows && nRows != null && (nRows < 0 || nRows > 10)) bad = bad || 'عدد الصفوف لازم بين ٠ و١٠';
+  const nCard = elCard ? String(elCard.value || '').trim() : 'round';
+  if (SET_CARD_SHAPES.every(o => o[0] !== nCard)) bad = bad || 'شكل الكارت لازم واحد من: round / square / circle / oval / hexagon';
+
+  /* الألوان وحقول بانرات الصفوف: بنكتب بس اللي اتغيّر */
+  const nextBooks = deepClone(curUi.books || {});
+  let booksTouched = false;
+  Array.prototype.forEach.call(document.querySelectorAll('#modalHost [data-bp]'), el => {
+    const path = el.getAttribute('data-bp');
+    const rel = path.slice(6);                     /* books.top.on → top.on */
+    const before = (function get(o, p) { const parts = p.split('.'); let x = o; for (let i = 0; i < parts.length; i++) { if (x == null) return undefined; x = x[parts[i]]; } return x; })(curUi.books || {}, rel);
+    let now;
+    if (el.type === 'checkbox') now = !!el.checked;
+    else {
+      const raw = String(el.value == null ? '' : el.value).trim();
+      if (raw === '') return;                      /* فاضي = ما بنكتبش */
+      if (path.endsWith('.gradDir')) now = raw;
+      else if (path.endsWith('.text') || path.endsWith('.badge')) {
+        if (raw.length > (path.endsWith('.text') ? 40 : 20)) { bad = bad || 'نص طويل في بانرات الصفوف'; return; }
+        now = raw;
+      } else {
+        const n = intOrNull(raw);
+        if (Number.isNaN(n)) { bad = bad || ('«' + path + '» لازم رقم صحيح'); return; }
+        now = n;
+      }
+    }
+    if (now === before) return;
+    setPath(nextBooks, rel, now); booksTouched = true;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#modalHost [data-col]'), btn => {
+    const path = btn.getAttribute('data-col');
+    const before = Number(btn.getAttribute('data-orig'));
+    const now = Number(btn.getAttribute('data-cur'));
+    if (now === before) return;
+    if (path.indexOf('chrome.extras.') === 0) return;   /* بتتجمع في بلوك البانرات الإضافية */
+    if (path.indexOf('books.') === 0) { setPath(nextBooks, path.slice(6), now); booksTouched = true; }
+    else if (path.indexOf('chrome.') === 0) { nextChrome[path.slice(7)] = now; }
+  });
+
+  /* البانرات الإضافية */
+  let extrasTouched = false;
+  const nextExtras = deepClone(Array.isArray(nextChrome.extras) ? nextChrome.extras : []);
+  if (document.getElementById('extrasBox')) {
+    syncExtras();
+    Array.prototype.forEach.call(document.querySelectorAll('#extrasBox [data-ex]'), el => {
+      const p = el.getAttribute('data-ex').split('.');
+      if (p[1] !== 'floor' && p[1] !== 'ink') return;
+      if (!state.extras[Number(p[0])]) return;
+      state.extras[Number(p[0])][p[1]] = Number(el.getAttribute('data-cur'));
+    });
+    /* الألوان اللي في الكروت بتتقرا من الأزرار نفسها */
+    Array.prototype.forEach.call(document.querySelectorAll('#extrasBox .col-field'), btn => {
+      const path = btn.getAttribute('data-col');
+      const before = Number(btn.getAttribute('data-orig'));
+      const now = Number(btn.getAttribute('data-cur'));
+      if (now === before) return;
+      const parts = path.split('.');            /* chrome.extras.<i>.<k> */
+      const idx = Number(parts[2]);
+      if (state.extras[idx]) state.extras[idx][parts[3]] = now;
+      extrasTouched = true;
+    });
+    if (JSON.stringify(state.extras) !== JSON.stringify(Array.isArray(curChrome.extras) ? curChrome.extras : [])) extrasTouched = true;
+    if (extrasTouched) nextChrome.extras = state.extras;
+  }
+
+  const nextUi = Object.assign({}, curUi, {
+    texts: nextTexts, chrome: nextChrome,
+    books: booksTouched ? nextBooks : curUi.books,
+    stagesShape: nShape,
+    perRow: (nPerRow == null ? (curUi.perRow == null ? 3 : curUi.perRow) : nPerRow),
+    rows: (nRows == null ? (curUi.rows == null ? 0 : curUi.rows) : nRows),
+    cardShape: nCard
+  });
 
   // التحقق: الحفظ مش بيمسح أي مفتاح موجود مش من ضمن اللي بنعدّله
   const lost = [];
