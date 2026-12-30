@@ -383,13 +383,15 @@ const SHARED_SUBJECTS = ['اللغة الأجنبية الثانية', 'التر
    أول تعديل/مسح من جوه شعبة = فرع (copy-on-write): صف جديد فيه data.shared_of = id الأصل وdata.track = الشعبة.
    المسح من شعبة = فرع بـactive:false. رجّع الأصل = حذف صف الفرع.
    الظهور واحد للمشترك (مسار الظهور مش فيه شعبة) — بقرار مستر أحمد. */
+/* نفس الهويتين والمواد اللي التطبيق بيعمل بيهم الخانتين لوحده — أي هوية تانية كانت هتخلي
+   الملفات اللي بتترفع من اللوحة ما تلاقيش خانتها في التطبيق. */
 const SHARED_GROUPS0 = [
-  { id: 'third-all3', label: 'مشترك — التلات شعب', level: 'secondary', stage: 'الثالث',
+  { id: 'shared3_all', label: 'مشترك — التلات شعب', level: 'secondary', stage: 'الثالث',
     tracks: ['أدبي', 'علمي علوم', 'علمي رياضة'],
-    subjects: ['اللغة العربية', 'اللغة الأجنبية الأولى', 'اللغة الأجنبية الثانية', 'التربية الدينية'] },
-  { id: 'third-scimath', label: 'مشترك — علوم ورياضة', level: 'secondary', stage: 'الثالث',
+    subjects: ['عربي', 'إنجليزي', 'فرنساوي', 'دين'] },
+  { id: 'shared3_sci', label: 'مشترك — علوم ورياضة', level: 'secondary', stage: 'الثالث',
     tracks: ['علمي علوم', 'علمي رياضة'],
-    subjects: ['الكيمياء', 'الفيزياء'] }
+    subjects: ['كيمياء', 'فيزياء'] }
 ];
 function sharedGroups() {
   const g = (state.tree && Array.isArray(state.tree.shared)) ? state.tree.shared : null;
@@ -667,13 +669,38 @@ function defaultTree() {
     levels: JSON.parse(JSON.stringify(LEVELS0)),
     subjects: {},
     lessons: {},
-    universities: JSON.parse(JSON.stringify(UNIS0))
+    universities: JSON.parse(JSON.stringify(UNIS0)),
+    shared: JSON.parse(JSON.stringify(SHARED_GROUPS0))
   };
 }
 /* أي حقل في الشجرة اللوحة مش بتعدّله بيتحفظ زي ما هو ويرجع زي ما هو عند الحفظ.
    ده اللي بيمنع إن حفظ من اللوحة يمسح uniYears أو أي مفتاح/حقل زيادة. */
-const TREE_ROOT_KNOWN = ['levels', 'subjects', 'lessons', 'universities'];
+const TREE_ROOT_KNOWN = ['levels', 'subjects', 'lessons', 'universities', 'shared'];
 const LEVEL_KNOWN = ['id', 'name', 'short', 'icon', 'stages', 'cardName', 'stretch'];
+/* خانتين «مشترك»: بناخد اللي على السيرفر زي ما هو (هوية، اسم، شعب، مواد)،
+   ولو مفيش بنستخدم هويتين التطبيق. الحفظ بيرجّعهم زي ما هما. */
+function sharedNormalize(v) {
+  const src = Array.isArray(v) ? v : null;
+  if (!src || !src.length) return JSON.parse(JSON.stringify(SHARED_GROUPS0));
+  return src.filter(g => g && typeof g === 'object' && g.id).map(g => ({
+    id: String(g.id),
+    label: String(g.label == null ? '' : g.label),
+    level: String(g.level == null ? '' : g.level),
+    stage: String(g.stage == null ? '' : g.stage),
+    tracks: Array.isArray(g.tracks) ? g.tracks.map(String) : [],
+    subjects: Array.isArray(g.subjects) ? g.subjects.map(String) : [],
+    extra: Object.keys(g).reduce((a, k) => { if (['id', 'label', 'level', 'stage', 'tracks', 'subjects'].indexOf(k) < 0) a[k] = g[k]; return a; }, {})
+  }));
+}
+function sharedWrite() {
+  return (state.tree && Array.isArray(state.tree.shared) ? state.tree.shared : SHARED_GROUPS0).map(g => {
+    const o = Object.assign({}, g.extra || {}, {
+      id: String(g.id), label: String(g.label || ''), level: String(g.level || ''),
+      stage: String(g.stage || ''), tracks: (g.tracks || []).map(String), subjects: (g.subjects || []).map(String)
+    });
+    return o;
+  });
+}
 function normalizeTree(v) {
   const d = defaultTree();
   state.treeExtra = {};
@@ -682,6 +709,7 @@ function normalizeTree(v) {
   Object.keys(v).forEach(k => { if (TREE_ROOT_KNOWN.indexOf(k) < 0) state.treeExtra[k] = v[k]; });
   const levels = Array.isArray(v.levels) ? v.levels : (v.levels && Array.isArray(v.levels.levels) ? v.levels.levels : null);
   return {
+    shared: sharedNormalize(v.shared),
     levels: (levels && levels.length ? levels : d.levels).map(L => {
       const ex = {};
       Object.keys(L || {}).forEach(k => { if (LEVEL_KNOWN.indexOf(k) < 0) ex[k] = L[k]; });
@@ -3630,7 +3658,8 @@ async function saveTree() {
   if (!(await draftGuard())) throw new Error('اتلغى الحفظ — فيه مسودة مش مطبقة في التطبيق');
   const levels = state.tree.levels.map(L => Object.assign({}, (state.levelExtra || {})[L.id] || {}, L));
   const val = Object.assign({}, state.treeExtra || {}, {
-    levels: levels, subjects: state.tree.subjects, lessons: state.tree.lessons || {}, universities: state.tree.universities
+    levels: levels, subjects: state.tree.subjects, lessons: state.tree.lessons || {}, universities: state.tree.universities,
+    shared: sharedWrite()
   });
   await savePanelDraft({ tree: val }, 'الشجرة');
   clearTreeCache();
