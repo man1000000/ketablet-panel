@@ -912,7 +912,8 @@ function childrenOf(node) {
   } else if (node.type === 'year' || node.type === 'stage') {
     if (node.type === 'stage' && isThirdSec(sc.level, sc.stage)) {
       stageTracks(sc.level, sc.stage).forEach(tr => {
-        out.push(mkNode({ key: 'k|' + sc.stage + '|' + tr, type: 'track', label: 'شعبة ' + tr, icon: '🧭', cls: '', sc: { level: sc.level, stage: sc.stage, track: tr } }));
+        out.push(mkNode({ key: 'k|' + sc.stage + '|' + tr, type: 'track', label: 'شعبة ' + tr, icon: '🧭', cls: '', sc: { level: sc.level, stage: sc.stage, track: tr },
+          edit: { type: 'track', levelId: sc.level, stage: sc.stage, name: tr } }));
       });
       // خانتين المشترك — بتظهر في وضع الأدمن بس، والطلبة بيشوفوا ملفاتها جوه مواد الشعب
       out.push(mkNode({ key: 'h|' + sc.stage, type: 'sharedroot', label: 'مشترك', icon: '🔗', cls: 'stg',
@@ -1371,7 +1372,7 @@ function renderNode(node, depth) {
 
   // ✎ و🗑 بيظهروا بس للأنواع اللي ليها تنفيذ فعلي (مرحلة/صف/مادة).
   // سطر الكلية مكان فيه زرارين بيقولوا «اتنفذ» ومبيعملوش حاجة — اتشالوا.
-  const canEditNode = !!(node.edit && ['level', 'stage', 'subject', 'faculty'].indexOf(node.edit.type) >= 0);
+  const canEditNode = !!(node.edit && ['level', 'stage', 'subject', 'faculty', 'track'].indexOf(node.edit.type) >= 0);
   if (canEditNode || node.type === 'stage' || node.type === 'track') {
     const acts = document.createElement('span'); acts.className = 'acts';
     const mkBtn = (txt, title, fn, disabled) => {
@@ -3825,6 +3826,109 @@ async function addBranch(sc) {
   clearTreeCache(); state.open.add('k|' + sc.stage + '|' + name); renderTree();
   toast('اتضافت شعبة: ' + name + ' — ضيف لها مواد من «+»', 'ok');
 }
+/* ===== إعادة تسمية شعبة =====
+   الاسم بيتكتب في ست أماكن: tree.tracks، مفتاح tree.subjects، tree.shared[].tracks،
+   data.track على كل صف، data.skip على الصفوف المشتركة، ومسارات الظهور «...|#اسم الشعبة».
+   سجل «اتشال من الشعبة» هو نفسه صف فيه shared_of + active:false + track، فبيتنقل زي أي صف.
+   مش معاملة قاعدة بيانات: صورة من كل القيم الأول، كتابة، قراءة تانية، ولو أي خطوة فشلت
+   بنرجّع الصورة وبنقول صريح إن مفيش حاجة اتغيّرت. */
+async function renameBranch(node) {
+  const sc = node.sc || {};
+  const oldName = String((node.edit && node.edit.name) || sc.track || '');
+  const v = await promptDialog({ title: 'إعادة تسمية شعبة', label: 'الاسم الجديد زي ما هيظهر في التطبيق', value: oldName });
+  if (!v) return;
+  const newName = String(v).trim();
+  if (!newName || newName === oldName) return;
+  const cur = stageTracks(sc.level, sc.stage);
+  if (cur.indexOf(oldName) < 0) return toast('الشعبة مش في القايمة', 'err');
+  if (cur.indexOf(newName) >= 0) return toast('فيه شعبة بالاسم ده بالفعل', 'err');
+  const k = String(sc.level) + '|' + String(sc.stage);
+  const skOld = k + '|' + oldName, skNew = k + '|' + newName;
+  const rows = state.items.filter(it => String(it.level || '') === String(sc.level) && String(it.stage || '') === String(sc.stage) && trackOf(it) === oldName);
+  const skipRows = state.items.filter(it => Array.isArray(dOf(it).skip) && dOf(it).skip.map(String).indexOf(oldName) >= 0);
+  const moveRows = rows.concat(skipRows.filter(r => rows.indexOf(r) < 0));
+  const visIds = Object.keys(state.vis || {}).filter(id => String(id).split('|').indexOf('#' + oldName) >= 0);
+  const boxes = (state.tree.shared || []).filter(g => (g.tracks || []).indexOf(oldName) >= 0).map(g => String(g.label || g.id));
+  const hasSubj = !!(state.tree.subjects && state.tree.subjects[skOld] !== undefined);
+  const ok = await confirmDialog({
+    title: 'إعادة تسمية شعبة',
+    ok: 'غيّر الاسم',
+    body: 'من «' + oldName + '» لـ«' + newName + '».' + '\n'
+      + 'هيتغيّر معاها: ' + moveRows.length + ' عنصر محتوى، '
+      + (hasSubj ? 'مفتاح مواد الشعبة، ' : '')
+      + (boxes.length ? boxes.length + ' خانة مشترك (' + boxes.join('، ') + ')، ' : '')
+      + visIds.length + ' مدخل ظهور.' + '\n'
+      + 'ده مش معاملة قاعدة بيانات: بناخد صورة من كل القيم الأول، نكتب الستة مع بعض، نقرا تاني من السيرفر، ولو أي خطوة فشلت بنرجّع الصورة زي ما كانت وبنقولك إن مفيش حاجة اتغيّرت.' + '\n'
+      + 'مفيش ملف بيتمسح ومفيش محتوى بيتغيّر غير اسم الشعبة.'
+  });
+  if (!ok) return;
+  const snap = {
+    tracks: JSON.parse(JSON.stringify(state.tree.tracks || {})),
+    subjects: JSON.parse(JSON.stringify(state.tree.subjects || {})),
+    shared: JSON.parse(JSON.stringify(state.tree.shared || [])),
+    rows: moveRows.map(r => ({ id: String(r.id), data: JSON.parse(JSON.stringify(dOf(r) || {})) })),
+    vis: JSON.parse(JSON.stringify(state.vis || {})), visVer: state.visVer
+  };
+  const restore = async () => {
+    state.tree.tracks = snap.tracks;
+    state.tree.subjects = snap.subjects;
+    state.tree.shared = snap.shared;
+    try { await saveTree(); } catch (e) {}
+    for (const r of snap.rows) {
+      const u = await sb.from('content_items').update({ data: r.data }).eq('id', r.id);
+      if (!u.error) { const live = state.items.find(x => String(x.id) === r.id); if (live) live.data = r.data; }
+    }
+    state.vis = snap.vis; state.visVer = snap.visVer;
+    if (visIds.length) { try { await persistVis(); } catch (e) {} }
+    clearTreeCache(); renderTree(); if (state.sel) renderMain();
+  };
+  try {
+    state.tree.tracks = state.tree.tracks || {};
+    state.tree.tracks[k] = cur.map(x => (x === oldName ? newName : x));
+    if (hasSubj) { state.tree.subjects[skNew] = state.tree.subjects[skOld]; delete state.tree.subjects[skOld]; }
+    (state.tree.shared || []).forEach(g => { g.tracks = (g.tracks || []).map(x => (x === oldName ? newName : x)); });
+    await saveTree();
+    for (const r of snap.rows) {
+      const nd = JSON.parse(JSON.stringify(r.data));
+      if (String(nd.track || '') === oldName) nd.track = newName;
+      if (Array.isArray(nd.skip)) nd.skip = nd.skip.map(x => (String(x) === oldName ? newName : x));
+      const u = await sb.from('content_items').update({ data: nd }).eq('id', r.id);
+      if (u.error) throw new Error('عنصر ' + r.id + ' ما اتعدلش: ' + u.error.message);
+      const live = state.items.find(x => String(x.id) === r.id);
+      if (live) live.data = nd;
+    }
+    if (visIds.length) {
+      const nv = {};
+      Object.keys(state.vis || {}).forEach(id => {
+        const ni = String(id).split('|').map(p => (p === '#' + oldName ? '#' + newName : p)).join('|');
+        nv[ni] = state.vis[id];
+      });
+      state.vis = nv;
+      await persistVis();
+    }
+    const dRow = await sb.from('app_config').select('value').eq('key', 'panel_draft').limit(1);
+    const dv = dRow.error ? null : cfgParse((dRow.data && dRow.data[0]) ? dRow.data[0].value : null).obj;
+    if (!dv || !dv.tree) throw new Error('مش قادر أقرا الشجرة بعد الكتابة');
+    const tTracks = (dv.tree.tracks && dv.tree.tracks[k]) || [];
+    if (tTracks.indexOf(newName) < 0) throw new Error('الشعبة الجديدة مش في tracks');
+    if (tTracks.indexOf(oldName) >= 0) throw new Error('الاسم القديم لسه في tracks');
+    if (hasSubj && (!dv.tree.subjects || dv.tree.subjects[skNew] === undefined)) throw new Error('مفتاح مواد الشعبة ما اتنقلش');
+    if (hasSubj && dv.tree.subjects[skOld] !== undefined) throw new Error('مفتاح المواد القديم لسه موجود');
+    const leftBox = (dv.tree.shared || []).filter(g => (g.tracks || []).indexOf(oldName) >= 0);
+    if (leftBox.length) throw new Error('خانة مشترك لسه فيها الاسم القديم');
+    const chk = await sb.from('content_items').select('id,data').eq('level', sc.level).eq('stage', sc.stage);
+    if (chk.error) throw new Error('مش قادر أتأكد من العناصر: ' + chk.error.message);
+    const leftTrack = (chk.data || []).filter(r => String(((r.data || {}).track) || '') === oldName);
+    if (leftTrack.length) throw new Error('لسه ' + leftTrack.length + ' عنصر بالاسم القديم');
+    const leftSkip = (chk.data || []).filter(r => Array.isArray(((r.data || {}).skip)) && r.data.skip.map(String).indexOf(oldName) >= 0);
+    if (leftSkip.length) throw new Error('لسه ' + leftSkip.length + ' عنصر فيه skip بالاسم القديم');
+  } catch (e) {
+    await restore();
+    return toast('اتلغى التغيير ورجع كل حاجة زي ما كانت: ' + e.message, 'err');
+  }
+  clearTreeCache(); renderTree(); if (state.sel) renderMain();
+  toast('اتغيّرت الشعبة لـ«' + newName + '» — ' + moveRows.length + ' عنصر اتنقلوا', 'ok');
+}
 async function deleteBranch(node) {
   const sc = node.sc || {};
   const name = String((node.edit && node.edit.name) || sc.track || '');
@@ -3894,6 +3998,7 @@ async function countServer(levelId, extra) {
 function countText(n) { return n === null || n === undefined ? 'عدد غير معروف من' : n; }
 
 async function renameNode(node) {
+  if (node.edit && node.edit.type === 'track') return renameBranch(node);
   const e = node.edit;
   if (!e) return;
   if (e.type === 'subject' && e.levelId === 'university') return toast('مواد الكلية مش بتتعدل من هنا — التطبيق بيقراها من محتواه ومن كروت الشاشة.', 'err');
@@ -3961,6 +4066,7 @@ async function renameNode(node) {
 
 async function deleteNode(node) {
   const e = node.edit;
+  if (e && e.type === 'track') return deleteBranch(node);
   if (!e) return;
   if (e.type === 'level') {
     const lv = levelOf(e.id); if (!lv) return;
