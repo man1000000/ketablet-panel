@@ -1,0 +1,3437 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كتابلت — لوحة المحتوى</title>
+<meta name="theme-color" content="#b8892f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f3e6c8'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23b8892f' font-family='serif'%3E%D8%A3%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --cream:#faf6ef; --card:#ffffff; --line:#e8dfd0; --ink:#3a2b1c; --ink-soft:#7a6650;
+    --gold:#b8892f; --gold-soft:#f3e6c8; --brown:#5b3f22;
+    --green:#1f7a4d; --green-soft:#e4f3ea; --red:#a8342a; --red-soft:#fbe6e3;
+    --amber:#9a6b12; --amber-soft:#fdf1d8; --blue:#25536b; --blue-soft:#e6eff4;
+    --shadow:0 1px 2px rgba(58,43,28,.06),0 8px 24px rgba(58,43,28,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  body{background:var(--cream);color:var(--ink);font-family:"Segoe UI","Noto Naskh Arabic","Tahoma",system-ui,-apple-system,sans-serif;font-size:14.5px;line-height:1.6}
+  button{font-family:inherit;font-size:inherit;cursor:pointer}
+  input,select,textarea{font-family:inherit;font-size:inherit;color:var(--ink)}
+  a{color:var(--blue)}
+  [hidden]{display:none!important}
+
+  /* ---------- login ---------- */
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .login-card{width:100%;max-width:410px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:var(--shadow)}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .brand-mark{width:40px;height:40px;border-radius:11px;background:var(--gold-soft);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;border:1px solid #eadcbe}
+  .brand h1{font-size:18px;margin:0;font-weight:700}
+  .brand p{margin:0;font-size:12.5px;color:var(--ink-soft)}
+  .login-card h2{font-size:17px;margin:18px 0 4px}
+  .login-card .hint{font-size:13px;color:var(--ink-soft);margin:0 0 16px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:13px;color:var(--ink-soft);margin-bottom:5px}
+  .field input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fffdf9;outline:none}
+  .field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+  .field textarea{width:100%;min-height:92px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fffdf9;outline:none;resize:vertical;line-height:1.65}
+  .field textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+  .field .hint{font-size:11.5px;color:var(--ink-soft);margin-top:4px;font-weight:400}
+  .notif-preview{border:1px solid var(--line);background:#fffdf7;border-radius:12px;padding:10px 12px;margin:2px 0 4px}
+  .notif-preview b{display:block;font-size:14px;margin-bottom:3px;color:var(--brown)}
+  .notif-preview span{font-size:12.5px;color:var(--ink-soft);white-space:pre-wrap;display:block}
+  .notif-err{color:var(--red);font-size:12.5px;font-weight:600;margin-top:6px;min-height:16px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;transition:.15s}
+  .btn:hover{background:#fbf7f0}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn-primary{background:var(--brown);border-color:var(--brown);color:#fff}
+  .btn-primary:hover{background:#4a331b}
+  .btn-gold{background:var(--gold);border-color:var(--gold);color:#fff}
+  .btn-gold:hover{background:#a67a26}
+  .btn-ok{background:var(--green-soft);border-color:#c7e5d4;color:var(--green)}
+  .btn-danger{background:var(--red-soft);border-color:#f0cfc9;color:var(--red)}
+  .btn-sm{padding:5px 10px;border-radius:8px;font-size:13px;font-weight:600}
+  .btn-ghost{background:transparent;border-color:transparent;color:var(--ink-soft);padding:4px 7px}
+  .btn-ghost:hover{background:#f4ece0;color:var(--ink)}
+  .msg{font-size:13px;margin-top:10px;padding:9px 11px;border-radius:10px;display:none}
+  .msg.show{display:block}
+  .msg.err{background:var(--red-soft);color:var(--red);border:1px solid #f0cfc9}
+
+  /* ---------- shell ---------- */
+  .topbar{height:58px;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .topbar .brand{margin:0}
+  .topbar .brand-mark{width:34px;height:34px;font-size:17px;border-radius:9px}
+  .topbar .brand h1{font-size:15.5px}
+  .topbar .brand p{font-size:11.5px}
+  .grow{flex:1}
+  .pill{font-size:12.5px;padding:4px 10px;border-radius:999px;background:#f4ece0;color:var(--ink-soft);border:1px solid var(--line);white-space:nowrap}
+  .pill.ok{background:var(--green-soft);color:var(--green);border-color:#c7e5d4}
+  .pill.bad{background:var(--red-soft);color:var(--red);border-color:#f0cfc9}
+  .whoami{font-size:12.5px;color:var(--ink-soft);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .layout{display:grid;grid-template-columns:370px minmax(0,1fr);gap:14px;padding:14px;height:calc(100vh - 58px);overflow:hidden}
+  @media (max-width:980px){ .layout{grid-template-columns:1fr;height:auto;overflow:visible} }
+
+  /* ---------- tree ---------- */
+  .pane{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:0}
+  .pane-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .pane-head h2{font-size:14px;margin:0;font-weight:700}
+  .pane-body{overflow:auto;padding:8px;min-height:0;flex:1}
+  .tree-search{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fffdf9;outline:none;font-size:13.5px}
+  .tree-search:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+  .tn{display:flex;align-items:center;gap:5px;padding:5px 6px;border-radius:9px;border:1px solid transparent;position:relative}
+  .tn:hover{background:#fbf7f0}
+  .tn.sel{background:var(--gold-soft);border-color:#eadcbe}
+  .tn.drop{outline:2px dashed var(--gold);outline-offset:-2px;background:#fdf6e6}
+  .tn .caret{width:18px;height:18px;flex:0 0 18px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--ink-soft);border-radius:5px;font-size:11px}
+  .tn .caret:hover{background:#f0e6d4}
+  .tn .caret.empty{visibility:hidden}
+  .tn .ico{width:18px;flex:0 0 18px;text-align:center;font-size:13px;opacity:.85}
+  .tn .lbl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}
+  .tn .cnt{font-size:11.5px;color:var(--ink-soft);background:#f4ece0;border-radius:999px;padding:1px 7px;min-width:22px;text-align:center}
+  .tn .cnt.zero{opacity:.45}
+  .tn .acts{display:none;gap:2px;align-items:center}
+  .tn:hover .acts{display:flex}
+  .tn .acts button{width:22px;height:22px;padding:0;border:0;background:transparent;border-radius:6px;color:var(--ink-soft);font-size:13px;line-height:1}
+  .tn .acts button:hover{background:#efe3cd;color:var(--brown)}
+  .tn-add{width:22px;height:22px;padding:0;border:1px solid var(--line);background:#fffdf7;border-radius:7px;color:var(--brown);font-size:15px;line-height:1;cursor:pointer;margin-inline-start:2px;flex:0 0 auto}
+  .tn-add:hover{background:var(--gold-soft);border-color:var(--gold)}
+  .add-list{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto;margin-bottom:4px}
+  .add-list .add-item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%}
+  .add-list .add-cnt{font-size:12px;color:var(--ink-soft);background:#f4ece0;border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+  .tn.lvl .lbl{font-weight:700}
+  .tn.stg .lbl{font-weight:600}
+  .kids{margin-inline-start:14px;border-inline-start:1px dashed #e3d7c3;padding-inline-start:2px}
+  .tnote{font-size:12px;color:var(--ink-soft);padding:6px 10px 2px}
+  .yearbar{padding:8px 10px;border-bottom:1px solid var(--line);background:#fffdf7}
+  .yb-row{display:flex;align-items:center;gap:7px;font-size:13px}
+  .yb-row b{font-size:14px;color:var(--brown)}
+  .yb-meta{font-size:12px;color:var(--ink-soft);margin-top:4px;line-height:1.55}
+  .yb-meta .warn{color:var(--amber);font-weight:600}
+  .yb-meta .hold{color:#25536b;font-weight:600}
+  .term-pick{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-inline-end:6px}
+  .tp-label{font-size:12.5px;color:var(--ink-soft)}
+  .tag.amber{background:var(--amber-soft);border-color:#ecd9a8;color:var(--amber)}
+
+  /* ---------- main ---------- */
+  .crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--ink-soft)}
+  .crumb .chip{background:#f4ece0;border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+  .crumb .chip.now{background:var(--gold-soft);border-color:#eadcbe;color:var(--brown);font-weight:700}
+  .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .dropzone{border:2px dashed #ddcdb0;border-radius:14px;padding:22px;text-align:center;color:var(--ink-soft);background:#fffdf7;transition:.15s;margin:12px 0;cursor:pointer}
+  .dropzone:hover{border-color:var(--gold);background:#fdf6e6}
+  .dropzone.hot{border-color:var(--gold);background:#fdf6e6;color:var(--brown)}
+  .dropzone b{color:var(--brown)}
+  .up{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:#fffdf9;font-size:13px}
+  .up .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .up .bar{width:180px;height:6px;background:#eee5d6;border-radius:99px;overflow:hidden;flex:0 0 180px}
+  .up .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .15s}
+  .up .st{font-size:12px;color:var(--ink-soft);min-width:74px;text-align:left}
+  .up.ok .st{color:var(--green)} .up.bad .st{color:var(--red)}
+  .up.bad{border-color:#f0cfc9;background:var(--red-soft)}
+  .items{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .it{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .it.off{opacity:.6;background:#fbf8f2}
+  .it .t{flex:1;min-width:0}
+  .it .t .tt{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .it .t .mm{font-size:12px;color:var(--ink-soft);display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
+  .it .t .mm span{white-space:nowrap}
+  .it .t .path{font-size:12.5px;color:var(--brown);margin-top:3px;line-height:1.7;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+  .it .t .path .sep{color:var(--gold);font-size:10.5px}
+  .it .t .path .no{color:var(--red);font-weight:600}
+  .it .cov{width:44px;height:60px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:#fff;flex:0 0 auto;display:block}
+  .it .ops{display:flex;gap:4px;flex-wrap:wrap}
+  .tag{font-size:11.5px;padding:1px 7px;border-radius:999px;background:#f4ece0;color:var(--ink-soft);border:1px solid var(--line)}
+  .tag.gold{background:var(--gold-soft);border-color:#eadcbe;color:var(--brown)}
+  .tag.green{background:var(--green-soft);border-color:#c7e5d4;color:var(--green)}
+  .tag.red{background:var(--red-soft);border-color:#f0cfc9;color:var(--red)}
+  .empty{padding:26px;text-align:center;color:var(--ink-soft);border:1px dashed var(--line);border-radius:12px;background:#fffdf7}
+  .banner{display:none;margin-bottom:12px;padding:10px 13px;border-radius:11px;font-size:13px}
+  .banner.show{display:block}
+  .banner.err{background:var(--red-soft);color:var(--red);border:1px solid #f0cfc9}
+  .banner.info{background:var(--blue-soft);color:var(--blue);border:1px solid #cfe0e9}
+  .banner.ok{background:var(--green-soft);color:var(--green);border:1px solid #c7e5d4}
+
+  /* ---------- modal ---------- */
+  .modal{position:fixed;inset:0;background:rgba(58,43,28,.35);display:flex;align-items:center;justify-content:center;z-index:60;padding:20px}
+  .modal-card{background:var(--card);border-radius:16px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(58,43,28,.25);width:100%;max-width:460px;padding:20px}
+  .modal-card h3{margin:0 0 6px;font-size:16px}
+  .modal-card p{margin:0 0 14px;font-size:13.5px;color:var(--ink-soft);white-space:pre-line}
+  .modal-acts{display:flex;gap:8px;justify-content:flex-start;margin-top:16px}
+  .toast{position:fixed;bottom:18px;inset-inline-start:18px;z-index:80;display:flex;flex-direction:column;gap:8px}
+  .toast .t{background:var(--brown);color:#fff;padding:10px 14px;border-radius:11px;font-size:13px;box-shadow:var(--shadow);max-width:420px}
+  .toast .t.err{background:var(--red)} .toast .t.ok{background:var(--green)}
+
+  /* ---------- حالات الظهور: ظاهر / باهت / مخفي ----------
+     في الشجرة: بيبان زرار واحد بس (حالة العقدة الحالية)، وباقي التلاتة بيظهروا بالضغط عليه أو بالوقوف على السطر.
+     في القايمة: التلاتة ظاهرين على طول. */
+  .vst{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;margin-inline-start:3px;padding:1px;border-radius:8px;cursor:pointer}
+  .vst button{width:19px;height:19px;padding:0;border:1px solid var(--line);background:#fffdf7;border-radius:6px;
+    font-size:11px;line-height:1;color:#a99a86;cursor:pointer;display:none;align-items:center;justify-content:center}
+  .vst button.on{display:flex}
+  .vst.open button,.tn:hover .vst button,.vst.wide button{display:flex}
+  .vst.wide button{width:22px;height:22px;font-size:12px}
+  .vst button:hover{background:#f2e7d3;color:var(--brown)}
+  .vst button.on.v0{background:var(--green-soft);border-color:#c7e5d4;color:var(--green);font-weight:700}
+  .vst button.on.v1{background:var(--amber-soft);border-color:#ecd9a8;color:var(--amber);font-weight:700}
+  .vst button.on.v2{background:var(--red-soft);border-color:#f0cfc9;color:var(--red);font-weight:700}
+  .vst.inh{outline:1px dashed #d9c8a6;outline-offset:1px}
+  .tn.st1 .lbl{opacity:.8}
+  .tn.st2{background:#f7f2e9}
+  .tn.st2 .lbl{opacity:.6}
+  .it.dim{opacity:.8;background:#fdf8ee}
+  .vis-hint{font-size:11px;color:var(--ink-soft);white-space:nowrap;margin-inline-end:2px}
+
+  /* ---------- إعدادات النصوص والشريط والأسعار ---------- */
+  .modal-wide{max-width:1000px;max-height:90vh;display:flex;flex-direction:column;padding:0}
+  .modal-wide h3{padding:18px 22px 4px;margin:0;font-size:17px}
+  .set-hint{padding:0 22px 12px;margin:0;font-size:12.5px;color:var(--ink-soft);line-height:1.75}
+  .set-body{overflow:auto;padding:2px 22px 12px;min-height:0}
+  .set-section{border-top:1px solid var(--line);padding:14px 0 8px}
+  .set-section h4{margin:0 0 12px;font-size:14px;color:var(--brown)}
+  .set-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+  @media (max-width:820px){ .set-grid{grid-template-columns:1fr} }
+  .set-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .set-field span{font-size:12.5px;color:var(--ink-soft)}
+  .set-field input,.set-field select{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fffdf9;outline:none;font-size:13.5px;width:100%}
+  .set-field input:focus,.set-field select:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+  .set-field small{font-size:11px;color:#9b8a74}
+  .set-field select{cursor:pointer}
+  .hicons{display:flex;gap:16px;flex-wrap:wrap;padding:6px 2px}
+  .hicon{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);cursor:pointer}
+  .hicon input{width:16px;height:16px;accent-color:var(--gold)}
+  .set-note{margin-top:12px;font-size:12px;color:var(--ink-soft);background:#fffdf7;border:1px dashed #e2d6c0;border-radius:9px;padding:8px 11px}
+  .tabhead{display:grid;grid-template-columns:26px 240px 120px 78px 62px minmax(0,1fr);gap:8px;padding:0 0 7px;font-size:11.5px;color:var(--ink-soft);border-bottom:1px solid var(--line)}
+  .tabhead span:nth-child(1),.tabhead span:nth-child(4),.tabhead span:nth-child(5){text-align:center}
+  .tabrow{display:grid;grid-template-columns:26px 240px 120px 78px 62px minmax(0,1fr);gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed #eee4d4}
+  .tabrow .ord{font-size:12px;color:var(--ink-soft);text-align:center}
+  .tabrow input,.tabrow select{padding:7px 9px;border:1px solid #dcd0bb;border-radius:8px;background:#fffdf9;font-size:13px;min-width:0;text-align:right}
+  .tabrow select{cursor:pointer}
+  .tabrow .vst button{display:flex}
+  .tbtns{display:flex;gap:4px;justify-content:center}
+  .tabrow .vst{justify-content:center}
+  .tbtns button{width:26px;height:26px;border:1px solid var(--line);background:#fffdf7;border-radius:7px;color:var(--brown);cursor:pointer}
+  .tbtns button:hover{background:var(--gold-soft)}
+  .set-foot{display:flex;align-items:center;gap:10px;padding:14px 22px;border-top:1px solid var(--line);background:#fffdf7;border-radius:0 0 16px 16px}
+  .set-msg{font-size:12.5px;color:var(--ink-soft)}
+  .set-msg.err{color:var(--red);font-weight:600}
+  .set-msg.ok{color:var(--green);font-weight:600}
+  .it .ops{align-items:center}
+</style>
+</head>
+<body>
+<div class="login-wrap" id="login">
+  <div class="login-card">
+    <div class="brand">
+      <div class="brand-mark">ك</div>
+      <div><h1>كتابلت</h1><p>لوحة المحتوى — الشجرة والرفع</p></div>
+    </div>
+    <h2>دخول المكتبة</h2>
+    <p class="hint">نفس حساب لوحة المكتبة (موظف). مفيش كتابة من غير صلاحية موظف.</p>
+    <form id="loginForm">
+      <div class="field"><label for="email">البريد</label><input id="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="password">الباسورد</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-primary" id="loginBtn" style="width:100%">دخول</button>
+    </form>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div id="draftBar" hidden style="display:none;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 16px;background:#fff7e3;border-bottom:1px solid #eadcbe;font-size:13px;color:#6b4f1d">
+    <b>مسودة من اللوحة — مش منشورة للطلبة</b>
+    <span id="draftInfo" style="color:#8a6d3b"></span>
+    <span class="grow" style="flex:1"></span>
+    <button class="btn btn-sm btn-gold" id="draftPublish">تطبيق ونشر للكل</button>
+    <button class="btn btn-sm" id="draftDiscard">إلغاء المسودة</button>
+  </div>
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">ك</div>
+      <div><h1>لوحة المحتوى</h1><p>الشجرة والرفع</p></div>
+    </div>
+    <div class="grow"></div>
+    <span class="pill" id="staffPill">…</span>
+    <span class="whoami" id="whoami"></span>
+    <button class="btn btn-sm" id="settingsBtn" title="النصوص والأسماء والشريط السفلي واللوجو وأسعار الطباعة">النصوص والشريط</button>
+    <button class="btn btn-sm" id="notifyBtn" title="إشعار لكل الطلبة في التطبيق">إشعار للجميع</button>
+    <button class="btn btn-sm" id="refreshBtn" title="تحديث البيانات من السيرفر">تحديث</button>
+    <button class="btn btn-sm" id="logoutBtn">خروج</button>
+  </div>
+  <div class="layout">
+    <section class="pane">
+      <div class="pane-head">
+        <h2>الشجرة</h2>
+        <div class="grow"></div>
+        <span class="vis-hint" title="حالة كل عقدة: ✓ ظاهر · 👁 باهت (باين ومش بيتفتح) · ✗ مخفي">✓ ظاهر · 👁 باهت · ✗ مخفي</span>
+        <button class="btn btn-ghost btn-sm" id="expandAll" title="فتح الكل">فتح الكل</button>
+        <button class="btn btn-ghost btn-sm" id="collapseAll" title="قفل الكل">قفل الكل</button>
+      </div>
+      <div class="yearbar" id="yearBar" hidden>
+        <div class="yb-row">
+          <span>السنة الدراسية:</span><b id="yearNow">—</b>
+          <span class="grow"></span>
+          <button class="btn btn-sm" id="yearBtn" title="مقفول: تغيير السنة = أرشفة، ومؤجل لآخر الترم التاني (أبريل/مايو)">غيّر السنة</button>
+        </div>
+        <div class="yb-meta" id="yearMeta"></div>
+      </div>
+      <div style="padding:8px 8px 0"><input class="tree-search" id="treeSearch" placeholder="بحث في الشجرة…"></div>
+      <div style="padding:6px 8px 0"><button class="btn btn-sm" id="addLevelBtn" style="width:100%" title="مرحلة جديدة (زي ابتدائي/إعدادي) — بعدها تضيف لها صفوف من علامة «+»">＋ إضافة مرحلة جديدة</button></div>
+      <div class="pane-body" id="tree"></div>
+    </section>
+    <section class="pane">
+      <div class="pane-head">
+        <div class="crumb" id="crumb"></div>
+        <div class="grow"></div>
+        <div class="toolbar" id="mainTools"></div>
+      </div>
+      <div class="pane-body" style="padding:14px">
+        <div class="banner" id="banner"></div>
+        <div id="dropzoneWrap"></div>
+        <div id="uploads"></div>
+        <div class="items" id="items"></div>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div id="modalHost"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+/* ============================================================
+   كتابلت — لوحة المحتوى (الكمبيوتر)
+   شجرة المحتوى من content_items + رفع بالسحب + تحرير/أرشفة/حذف.
+   نفس بيانات التطبيق على Supabase — مفيش جدول جديد ومفيش عمود جديد.
+   كل الكتابة تحت is_staff على السيرفر (RLS) مش في الواجهة بس.
+   ============================================================ */
+
+const SUPABASE_URL = 'https://fwumowgbmxfsslgozktb.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_QRwkE6bI5DGOGv-m9fxBpg_EwcT2Bix';
+const BUCKET = 'media';
+const MAX_BYTES = 50 * 1024 * 1024;   // حد الباقة
+const LIMIT_MSG = 'الملف أكبر من 50 ميجا — الحد الأقصى للباقة. ارفعه أصغر أو قسّمه.';
+
+/* ================= شكل صفوف app_config =================
+   الترس بيكتب ui_home كـنص JSON جوه قيمة (double-encoded)، وبعض الصفوف ممكن تكون كائن عادي.
+   cfgParse بيفك الاتنين، وcfgWrite بيرجّع بنفس الشكل اللي كان متخزن — عشان اللوحة ما تغيّرش شكل الصف
+   ولا تمسح أي مفتاح الترس شايله. لو النص مش JSON مقروء، bad = true والحفظ يتوقف بدل ما يكتب فوقه. */
+function cfgParse(raw) {
+  if (raw == null) return { obj: {}, wasString: false, bad: false };
+  if (typeof raw === 'string') {
+    const t = raw.trim();
+    if (!t) return { obj: {}, wasString: true, bad: false };
+    try {
+      const o = JSON.parse(t);
+      if (!o || typeof o !== 'object' || Array.isArray(o)) return { obj: {}, wasString: true, bad: true };
+      return { obj: o, wasString: true, bad: false };
+    } catch (e) { return { obj: {}, wasString: true, bad: true }; }
+  }
+  if (typeof raw !== 'object' || Array.isArray(raw)) return { obj: {}, wasString: false, bad: true };
+  return { obj: raw, wasString: false, bad: false };
+}
+function cfgWrite(obj, wasString) { return wasString ? JSON.stringify(obj) : obj; }
+
+/* بيانات المراحل/الجامعات الافتراضية — نفس المدمج في التطبيق (content.json)،
+   وتُستبدل من app_config.tree أول ما يتكتب على السيرفر. */
+const LEVELS0 = [{"id": "primary", "name": "ابتـدائي", "short": "ابتدائي", "icon": "pen", "stages": ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس"], "cardName": "المرحلة الابتدائية", "stretch": ""}, {"id": "prep", "name": "إعـدادي", "short": "إعدادي", "icon": "doc", "stages": ["الأول", "الثاني", "الثالث"], "cardName": "المرحلة الإعدادية", "stretch": ""}, {"id": "secondary", "name": "ثانـوي", "short": "ثانوي", "icon": "books", "stages": ["الأول", "الثاني", "الثالث"], "cardName": "المرحلة الثانوية", "stretch": "ن"}, {"id": "university", "name": "جامـعة", "short": "جامعة", "icon": "user", "stages": [], "cardName": "التعليم الجامعي", "stretch": "ج"}];
+const UNIS0 = [{"id": "minia", "name": "جامعة المنيا", "source": "https://www.minia.edu.eg/Minia/arFaculty.aspx", "faculties": ["كلية الحاسبات والمعلومات", "كلية الطب", "كلية الهندسة", "كلية الصيدلة", "كلية الفنون الجميلة", "كلية الأسنان", "كلية الألسن", "كلية الطب البيطري", "كلية التربية", "كلية التمريض", "كلية التربية الفنية", "كلية العلوم", "كلية التربية الرياضية", "كلية الحقوق", "كلية الآداب", "كلية التربية النوعية", "كلية التربية للطفولة المبكرة", "كلية الزراعة", "كلية السياحة والفنادق", "كلية دار العلوم"]}, {"id": "assiut", "name": "جامعة أسيوط", "source": "https://www.aun.edu.eg/main/ar/explore/fact/sheets", "faculties": ["كلية الطب البشري", "كلية طب الأسنان", "كلية الصيدلة", "كلية التمريض", "كلية العلوم", "كلية الطب البيطري", "كلية الزراعة", "كلية تكنولوجيا صناعة السكر والصناعات التكاملية", "كلية علوم الرياضة", "كلية الهندسة", "كلية الحاسبات والمعلومات", "كلية الفنون الجميلة", "كلية الآداب", "كلية التربية", "كلية التجارة", "كلية التربية للطفولة المبكرة", "كلية الحقوق", "كلية الخدمة الاجتماعية", "كلية التربية النوعية"]}, {"id": "benisuef", "name": "جامعة بني سويف", "source": "https://www.bsu.edu.eg/", "faculties": ["كلية الطب", "كلية طب الأسنان", "كلية الصيدلة", "كلية التمريض", "كلية العلوم", "كلية الطب البيطري", "كلية الهندسة", "كلية الحاسبات والذكاء الاصطناعي", "كلية الزراعة", "كلية التجارة", "كلية الآداب", "كلية التربية", "كلية الحقوق", "كلية الألسن", "كلية الإعلام", "كلية السياسة والاقتصاد", "كلية العلاج الطبيعي", "كلية علوم الرياضة", "كلية التربية للطفولة المبكرة", "كلية الخدمة الاجتماعية التنموية", "كلية السياحة والفنادق", "كلية علوم الملاحة وتكنولوجيا الفضاء", "كلية علوم ذوي الاحتياجات الخاصة", "كلية علوم الأرض", "كلية الفنون التطبيقية", "كلية تكنولوجيا العلوم الصحية التطبيقية", "كلية الدراسات العليا للعلوم المتقدمة", "كلية التكنولوجيا والتعليم"]}, {"id": "sohag", "name": "جامعة سوهاج", "source": "https://www.sohag-univ.edu.eg/ar/11006-2/", "faculties": ["كلية الصيدلة", "كلية التعليم الصناعي", "كلية التمريض", "كلية العلوم", "كلية الطب البيطري", "كلية التربية الرياضية", "كلية الزراعة", "كلية الآثار", "كلية الآداب", "كلية الألسن", "كلية الحقوق", "كلية التربية", "كلية الطب", "كلية الهندسة", "كلية التجارة", "كلية التربية النوعية", "كلية الحاسبات والذكاء الاصطناعي"]}, {"id": "cairo", "name": "جامعة القاهرة", "source": "https://cu.edu.eg/ar/Faculties", "faculties": ["كلية الهندسة", "كلية الطب", "كلية الحاسبات والذكاء الاصطناعي", "كلية الصيدلة", "كلية الزراعة", "كلية العلوم", "كلية الاقتصاد والعلوم السياسية", "كلية الإعلام", "كلية الآثار", "كلية الآداب", "كلية التجارة", "كلية التربية النوعية", "كلية التمريض", "كلية الحقوق", "كلية العلاج الطبيعي", "كلية طب الفم والأسنان", "كلية الطب البيطري", "كلية دار العلوم", "كلية التربية للطفولة المبكرة", "كلية التخطيط الإقليمي والعمراني", "كلية الدراسات الأفريقية العليا", "كلية الدراسات العليا للبحوث الإحصائية", "كلية الدراسات العليا للتربية", "كلية الدراسات العليا للنانو تكنولوجي"]}];
+const UNIYEARS0 = {"default": 4, "كلية الطب": 6, "كلية الطب البشري": 6, "كلية الصيدلة": 5, "كلية الأسنان": 5, "كلية طب الأسنان": 5, "كلية الطب البيطري": 5, "كلية الهندسة": 5, "كلية الفنون الجميلة": 5, "كلية طب الفم والأسنان": 5, "كلية التربية الفنية": 5};
+
+const TRACKS = ['أدبي', 'علمي علوم', 'علمي رياضة'];
+const TRACK_SUBJECTS = {
+  'أدبي': ['اللغة العربية', 'اللغة الأجنبية الأولى', 'التاريخ', 'الجغرافيا', 'الإحصاء'],
+  'علمي علوم': ['اللغة العربية', 'اللغة الأجنبية الأولى', 'الأحياء', 'الكيمياء', 'الفيزياء'],
+  'علمي رياضة': ['اللغة العربية', 'اللغة الأجنبية الأولى', 'رياضيات بحتة', 'رياضيات تطبيقية', 'الكيمياء', 'الفيزياء']
+};
+const SHARED_SUBJECTS = ['اللغة الأجنبية الثانية', 'التربية الدينية', 'التربية الوطنية'];
+
+/* ================= خانتين «مشترك» في تالتة ثانوي =================
+   الشكل: app_config.tree.shared = [{id, label, level, stage, tracks[], subjects[]}]
+   الأصل: صف في content_items فيه data.shared ومن غير data.track — بيظهر في كل شعب المجموعة.
+   أول تعديل/مسح من جوه شعبة = فرع (copy-on-write): صف جديد فيه data.shared_of = id الأصل وdata.track = الشعبة.
+   المسح من شعبة = فرع بـactive:false. رجّع الأصل = حذف صف الفرع.
+   الظهور واحد للمشترك (مسار الظهور مش فيه شعبة) — بقرار مستر أحمد. */
+const SHARED_GROUPS0 = [
+  { id: 'third-all3', label: 'مشترك — التلات شعب', level: 'secondary', stage: 'الثالث',
+    tracks: ['أدبي', 'علمي علوم', 'علمي رياضة'],
+    subjects: ['اللغة العربية', 'اللغة الأجنبية الأولى', 'اللغة الأجنبية الثانية', 'التربية الدينية'] },
+  { id: 'third-scimath', label: 'مشترك — علوم ورياضة', level: 'secondary', stage: 'الثالث',
+    tracks: ['علمي علوم', 'علمي رياضة'],
+    subjects: ['الكيمياء', 'الفيزياء'] }
+];
+function sharedGroups() {
+  const g = (state.tree && Array.isArray(state.tree.shared)) ? state.tree.shared : null;
+  return (g && g.length) ? g : SHARED_GROUPS0;
+}
+function sharedGroupOf(id) {
+  const v = String(id == null ? '' : id);
+  return sharedGroups().filter(g => String(g.id) === v)[0] || null;
+}
+function sharedIdOf(it) { return String(dOf(it).shared || ''); }
+function sharedOfOf(it) { return String(dOf(it).shared_of || ''); }
+function isSharedBase(it) { return !!sharedIdOf(it) && !sharedOfOf(it); }
+function forkOf(baseId, track) {
+  const b = String(baseId), t = String(track);
+  return state.items.filter(x => sharedOfOf(x) === b && String(dOf(x).track || '') === t)[0] || null;
+}
+function forksOf(baseId) {
+  const b = String(baseId);
+  return state.items.filter(x => sharedOfOf(x) === b);
+}
+function inTrackView() {
+  return !!(state.sel && state.sel.sc && state.sel.sc.track && !state.sel.sc.shared);
+}
+
+const SUBJECT_BOXES = [
+  { id: 'units', name: 'الوحدات والدروس', icon: '📚' },
+  { id: 'books', name: 'كتب', icon: '📕', kind: 'book' },
+  { id: 'memo',  name: 'مذكرات', icon: '📝', kind: 'memo' },
+  { id: 'review',name: 'مراجعات', icon: '🔁', kind: 'review' },
+  { id: 'exam',  name: 'امتحانات', icon: '🧪', kind: 'exam' },
+  { id: 'online',name: 'أونلاين', icon: '⬇️', kind: 'online' },
+  { id: 'gov',   name: 'حكومي',  icon: '🖨️', kind: 'gov' }
+];
+const LESSON_BOXES = [
+  { id: 'explain', name: 'شرح', icon: '📄' },
+  { id: 'practice', name: 'تدريبات', icon: '✏️' },
+  { id: 'video', name: 'فيديو', icon: '▶️' },
+  { id: 'interactive', name: 'تفاعلي', icon: '👆' },
+  { id: 'story', name: 'قصة', icon: '📖' },
+  { id: 'slides', name: 'شرائح', icon: '🖼️' }
+];
+const UNIT_DEFAULTS = ['الوحدة الأولى', 'الوحدة التانية', 'الوحدة التالتة'];
+const ORDINALS = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
+
+/* ---------- تخزين آمن (ملف محلي بيمنع localStorage أحيانًا) ---------- */
+const memStore = {};
+const safeStorage = {
+  getItem(k) { try { return window.localStorage.getItem(k); } catch (e) { return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null; } },
+  setItem(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { memStore[k] = v; } },
+  removeItem(k) { try { window.localStorage.removeItem(k); } catch (e) { delete memStore[k]; } }
+};
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storage: safeStorage }
+});
+
+/* ---------- أدوات ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function fmtSize(b) {
+  b = Number(b) || 0;
+  if (b < 1024) return b + ' بايت';
+  if (b < 1048576) return (b / 1024).toFixed(b < 10240 ? 1 : 0) + ' كيلو';
+  return (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + ' ميجا';
+}
+function fmtDate(d) { if (!d) return '—'; const s = String(d).slice(0, 10); return s; }
+function toast(msg, cls = '') {
+  const t = document.createElement('div');
+  t.className = 't ' + cls; t.textContent = msg;
+  $('#toast').appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; }, 4200);
+  setTimeout(() => t.remove(), 4700);
+}
+function banner(msg, cls = 'err') {
+  const b = $('#banner');
+  if (!msg) { b.className = 'banner'; b.textContent = ''; return; }
+  b.className = 'banner show ' + cls; b.textContent = msg;
+}
+function confirmDialog(opts) {
+  return new Promise(resolve => {
+    const host = $('#modalHost');
+    host.innerHTML = '<div class="modal"><div class="modal-card">'
+      + '<h3>' + esc(opts.title || 'تأكيد') + '</h3>'
+      + '<p>' + esc(opts.body || '') + '</p>'
+      + (opts.extra ? opts.extra : '')
+      + '<div class="modal-acts">'
+      + '<button class="btn ' + (opts.danger ? 'btn-danger' : 'btn-primary') + '" id="mOk">' + esc(opts.ok || 'تأكيد') + '</button>'
+      + '<button class="btn" id="mNo">إلغاء</button>'
+      + '</div></div></div>';
+    const done = v => { host.innerHTML = ''; resolve(v); };
+    $('#mOk').onclick = () => done(true);
+    $('#mNo').onclick = () => done(false);
+    $('.modal', host).onclick = e => { if (e.target.classList.contains('modal')) done(false); };
+    const inp = $('#mInput'); if (inp) { inp.focus(); inp.onkeydown = e => { if (e.key === 'Enter') done(true); }; }
+  });
+}
+function promptDialog(opts) {
+  return new Promise(resolve => {
+    const host = $('#modalHost');
+    host.innerHTML = '<div class="modal"><div class="modal-card">'
+      + '<h3>' + esc(opts.title || '') + '</h3>'
+      + (opts.body ? '<p>' + esc(opts.body) + '</p>' : '')
+      + '<div class="field"><label>' + esc(opts.label || 'الاسم') + '</label>'
+      + '<input id="mInput" value="' + esc(opts.value || '') + '" placeholder="' + esc(opts.placeholder || '') + '"></div>'
+      + '<div class="modal-acts"><button class="btn btn-primary" id="mOk">' + esc(opts.ok || 'حفظ') + '</button>'
+      + '<button class="btn" id="mNo">إلغاء</button></div></div></div>';
+    const done = v => { host.innerHTML = ''; resolve(v); };
+    $('#mOk').onclick = () => { const v = $('#mInput').value.trim(); if (!v) { $('#mInput').focus(); return; } done(v); };
+    $('#mNo').onclick = () => done(null);
+    const inp = $('#mInput'); inp.focus(); inp.select();
+    inp.onkeydown = e => { if (e.key === 'Enter') $('#mOk').click(); if (e.key === 'Escape') done(null); };
+  });
+}
+
+/* ===== إشعار للجميع (بداية) =====
+   نفس شكل AdminApi.notifyAll في التطبيق: صف واحد في notifications،
+   type=announcement، من غير student_id ومن غير level/stage (يعني لكل الطلبة).
+   العنوان والنص والصورة كلهم اختياريين — واحدة منهم على الأقل.
+   مفيش أي push ولا إيميل من هنا. */
+const NOTIFY_MAX_IMG = 5 * 1024 * 1024;
+function notifyRow(title, body) {
+  return {
+    type: 'announcement',
+    title: String(title == null ? '' : title).trim(),
+    body: String(body == null ? '' : body).trim(),
+    level: null,
+    stage: null,
+    student_id: null
+  };
+}
+function notifyImageProblem(image) {
+  if (!image) return '';
+  if (!/^image\//.test(String(image.type || ''))) return 'الملف اللي اخترته مش صورة';
+  if (image.size > NOTIFY_MAX_IMG) return 'الصورة أكبر من 5 ميجا — اختار صورة أصغر';
+  return '';
+}
+function notifyProblem(row, image) {
+  if (!row.title && !row.body && !image) return 'لازم واحدة على الأقل: عنوان أو نص أو صورة';
+  if (row.title.length > 120) return 'العنوان أطول من 120 حرف';
+  if (row.body.length > 1000) return 'النص أطول من 1000 حرف';
+  return notifyImageProblem(image);
+}
+function notifyDialog() {
+  return new Promise(resolve => {
+    const host = $('#modalHost');
+    host.innerHTML = '<div class="modal"><div class="modal-card">'
+      + '<h3>إشعار للجميع</h3>'
+      + '<p>عنوان أو نص أو صورة — واحدة منهم على الأقل. الصف بيتكتب في «الإشعارات» وبيظهر لكل الطلبة في الجرس.</p>'
+      + '<div class="field"><label for="ntTitle">العنوان <span class="hint">(اختياري)</span></label>'
+      + '<input id="ntTitle" maxlength="120" placeholder="مثال: محتوى الترم التاني نزل"></div>'
+      + '<div class="field"><label for="ntBody">النص <span class="hint">(اختياري)</span></label>'
+      + '<textarea id="ntBody" maxlength="1000" placeholder="الرسالة اللي هيشوفها الطالب"></textarea>'
+      + '<div class="hint">الحد الأقصى 1000 حرف</div></div>'
+      + '<div class="field"><label>صورة <span class="hint">(اختياري)</span></label>'
+      + '<input type="file" id="ntFile" accept="image/*" style="display:none">'
+      + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn btn-sm" id="ntPick">اختار صورة</button>'
+      + '<button class="btn btn-sm btn-ghost" id="ntClear" hidden>شيل الصورة</button>'
+      + '<span class="hint" id="ntFileInfo"></span></div>'
+      + '<div id="ntImgBox" hidden style="margin-top:8px"><img id="ntImgPrev" alt="صورة الإشعار" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;border:1px solid var(--line)"></div></div>'
+      + '<div class="notif-preview" id="ntPrev" hidden></div>'
+      + '<div class="notif-err" id="ntErr"></div>'
+      + '<div class="modal-acts"><button class="btn btn-primary" id="ntGo">مراجعة الإرسال</button>'
+      + '<button class="btn" id="ntNo">إلغاء</button></div></div></div>';
+    const done = v => { host.innerHTML = ''; resolve(v); };
+    const t = $('#ntTitle'), b = $('#ntBody'), prev = $('#ntPrev'), err = $('#ntErr');
+    const fileEl = $('#ntFile'), imgBox = $('#ntImgBox'), imgPrev = $('#ntImgPrev'), info = $('#ntFileInfo'), clearBtn = $('#ntClear');
+    let picked = null;
+    const sync = () => {
+      const row = notifyRow(t.value, b.value);
+      if (row.title || row.body) {
+        prev.hidden = false;
+        prev.innerHTML = (row.title ? '<b>' + esc(row.title) + '</b>' : '') + (row.body ? '<span>' + esc(row.body) + '</span>' : '');
+      } else { prev.hidden = true; prev.innerHTML = ''; }
+      err.textContent = '';
+    };
+    t.oninput = sync; b.oninput = sync;
+    $('#ntPick').onclick = () => fileEl.click();
+    fileEl.onchange = () => {
+      const f = (fileEl.files && fileEl.files[0]) || null;
+      if (!f) return;
+      const bad = notifyImageProblem(f);
+      if (bad) { err.textContent = bad; fileEl.value = ''; return; }
+      picked = f;
+      info.textContent = f.name + ' · ' + Math.round(f.size / 1024) + ' كيلو';
+      clearBtn.hidden = false;
+      imgBox.hidden = false;
+      try { imgPrev.src = URL.createObjectURL(f); } catch (e) { imgPrev.removeAttribute('src'); }
+      sync();
+    };
+    clearBtn.onclick = () => {
+      picked = null; fileEl.value = ''; info.textContent = ''; clearBtn.hidden = true; imgBox.hidden = true; imgPrev.removeAttribute('src'); sync();
+    };
+    $('#ntGo').onclick = () => {
+      const row = notifyRow(t.value, b.value);
+      const bad = notifyProblem(row, picked);
+      if (bad) { err.textContent = bad; return; }
+      done({ row: row, image: picked });
+    };
+    $('#ntNo').onclick = () => done(null);
+    $('.modal', host).onclick = e => { if (e.target.classList.contains('modal')) done(null); };
+    t.focus();
+  });
+}
+function uploadNoticeImage(file) {
+  return new Promise(resolve => {
+    const ext = (String(file.name || '').split('.').pop() || 'jpg').toLowerCase();
+    const key = 'notices/n' + Date.now() + '-' + Math.floor(100 + Math.random() * 900) + '.' + ext;
+    const token = state.session ? state.session.access_token : SUPABASE_KEY;
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', SUPABASE_URL + '/storage/v1/object/' + BUCKET + '/' + key);
+    xhr.setRequestHeader('apikey', SUPABASE_KEY);
+    xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+    xhr.onload = () => {
+      if (xhr.status < 200 || xhr.status >= 300) return resolve({ error: 'فشل رفع الصورة (' + xhr.status + ') ' + String(xhr.responseText || '').slice(0, 120) });
+      resolve({ url: SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + key });
+    };
+    xhr.onerror = () => resolve({ error: 'مشكلة شبكة أثناء رفع الصورة' });
+    xhr.send(file);
+  });
+}
+function notifyImageColumnMissing(err) {
+  const m = String((err && err.message) || '');
+  const c = String((err && err.code) || '');
+  return c === '42703' || c === 'PGRST204' || /column .*image.* does not exist/i.test(m) || /Could not find the 'image' column/i.test(m);
+}
+async function sendNotifyAll() {
+  if (!state.me || state.isStaff !== true) return toast('الإشعار للأدمن بس', 'err');
+  const picked = await notifyDialog();
+  if (!picked) return;
+  const row = picked.row;
+  let imageUrl = '';
+  if (picked.image) {
+    toast('بيرفع الصورة…', '');
+    const up = await uploadNoticeImage(picked.image);
+    if (up.error) return toast(up.error, 'err');
+    imageUrl = up.url;
+  }
+  const ok = await confirmDialog({
+    title: 'تأكيد إرسال الإشعار',
+    body: 'هيتكتب إشعار واحد لكل الطلبة، ومفيش زرار يمسحه من هنا.'
+      + (row.title ? '\nالعنوان: «' + row.title + '»' : '')
+      + (row.body ? '\nالنص: ' + row.body : '')
+      + (imageUrl ? '\nومعاه صورة.' : '')
+      + '\nهيظهر في الجرس في التطبيق على كل الأجهزة. مش هيتبعت إيميل ولا واتساب.',
+    extra: imageUrl ? '<img src="' + esc(imageUrl) + '" alt="صورة الإشعار" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;border:1px solid var(--line);margin-bottom:6px">' : '',
+    ok: 'ابعت للكل'
+  });
+  if (!ok) return;
+  let r = imageUrl ? await sb.from('notifications').insert(Object.assign({}, row, { image: imageUrl })).select('id')
+                   : await sb.from('notifications').insert(row).select('id');
+  let imageDropped = false;
+  if (r.error && imageUrl && notifyImageColumnMissing(r.error)) {
+    r = await sb.from('notifications').insert(row).select('id');
+    imageDropped = true;
+  }
+  if (r.error) return toast('مش قادر أبعت الإشعار: ' + r.error.message, 'err');
+  const id = (r.data && r.data[0] && r.data[0].id) || '';
+  if (imageDropped) return toast('الإشعار اتبعت لكل الطلبة، بس الصورة ما اتربطتش — السيرفر لسه مفيهوش مكان للصورة', '');
+  toast('اتكتب الإشعار لكل الطلبة' + (id ? ' · ' + String(id).slice(0, 8) : ''), 'ok');
+}
+/* ===== إشعار للجميع (نهاية) ===== */
+
+/* ---------- حالة ---------- */
+const state = {
+  me: null, isStaff: null, items: [], tree: null, year: '',
+  sel: null, open: new Set(), q: '', loading: false, uploads: [], upTerm: '',
+  vis: {}, visVer: 0, visReady: null   // حالات الظهور: id → {s, k}
+};
+
+/* ---------- مصادر الشجرة ---------- */
+function defaultTree() {
+  return {
+    levels: JSON.parse(JSON.stringify(LEVELS0)),
+    subjects: {},
+    lessons: {},
+    universities: JSON.parse(JSON.stringify(UNIS0))
+  };
+}
+/* أي حقل في الشجرة اللوحة مش بتعدّله بيتحفظ زي ما هو ويرجع زي ما هو عند الحفظ.
+   ده اللي بيمنع إن حفظ من اللوحة يمسح uniYears أو أي مفتاح/حقل زيادة. */
+const TREE_ROOT_KNOWN = ['levels', 'subjects', 'lessons', 'universities'];
+const LEVEL_KNOWN = ['id', 'name', 'short', 'icon', 'stages', 'cardName', 'stretch'];
+function normalizeTree(v) {
+  const d = defaultTree();
+  state.treeExtra = {};
+  state.levelExtra = {};
+  if (!v || typeof v !== 'object') return d;
+  Object.keys(v).forEach(k => { if (TREE_ROOT_KNOWN.indexOf(k) < 0) state.treeExtra[k] = v[k]; });
+  const levels = Array.isArray(v.levels) ? v.levels : (v.levels && Array.isArray(v.levels.levels) ? v.levels.levels : null);
+  return {
+    levels: (levels && levels.length ? levels : d.levels).map(L => {
+      const ex = {};
+      Object.keys(L || {}).forEach(k => { if (LEVEL_KNOWN.indexOf(k) < 0) ex[k] = L[k]; });
+      state.levelExtra[String(L.id || '')] = ex;
+      return {
+        id: String(L.id || ''), name: String(L.name || L.short || ''), short: String(L.short || L.name || ''),
+        icon: String(L.icon || 'user'), stages: Array.isArray(L.stages) ? L.stages.map(String) : [],
+        cardName: String(L.cardName || L.name || ''), stretch: String(L.stretch || '')
+      };
+    }),
+    subjects: (v.subjects && typeof v.subjects === 'object' && !Array.isArray(v.subjects)) ? v.subjects : {},
+    lessons: (v.lessons && typeof v.lessons === 'object' && !Array.isArray(v.lessons)) ? v.lessons : {},
+    universities: Array.isArray(v.universities) && v.universities.length ? v.universities : d.universities
+  };
+}
+function levelOf(id) { return (state.tree ? state.tree.levels : LEVELS0).find(L => L.id === id) || null; }
+function isThirdSec(levelId, stage) { return levelId === 'secondary' && stage === 'الثالث'; }
+function uniYears(faculty) {
+  const y = Object.assign({}, UNIYEARS0, (state.tree && state.tree.uniYears) || {});
+  return Number(y[faculty] || y['default'] || 4);
+}
+function fixedSubjects(levelId, stage, track) {
+  if (isThirdSec(levelId, stage)) {
+    if (!track) return [];
+    return TRACK_SUBJECTS[track] ? TRACK_SUBJECTS[track].concat(SHARED_SUBJECTS) : [];
+  }
+  const m = {
+    primary: { 'الأول': ['عربي', 'حساب', 'إنجليزي'], 'الثاني': ['عربي', 'حساب', 'إنجليزي'], 'الثالث': ['عربي', 'حساب', 'إنجليزي'], 'الرابع': ['عربي', 'حساب', 'إنجليزي', 'علوم', 'دراسات'], 'الخامس': ['عربي', 'حساب', 'إنجليزي', 'علوم', 'دراسات'], 'السادس': ['عربي', 'حساب', 'إنجليزي', 'علوم', 'دراسات'] },
+    prep: { 'الأول': ['عربي', 'رياضيات', 'علوم', 'دراسات', 'إنجليزي'], 'الثاني': ['عربي', 'رياضيات', 'علوم', 'دراسات', 'إنجليزي'], 'الثالث': ['عربي', 'رياضيات', 'علوم', 'دراسات', 'إنجليزي'] },
+    secondary: { 'الأول': ['عربي', 'رياضيات', 'فيزياء', 'كيمياء', 'أحياء', 'إنجليزي', 'تاريخ', 'جغرافيا'], 'الثاني': ['عربي', 'رياضيات', 'فيزياء', 'كيمياء', 'أحياء', 'إنجليزي', 'تاريخ', 'جغرافيا'] }
+  };
+  return (m[levelId] && m[levelId][stage]) ? m[levelId][stage].slice() : [];
+}
+function serverSubjects(levelId, stage) {
+  const s = state.tree && state.tree.subjects;
+  if (!s) return [];
+  const v = s[levelId + '|' + stage];
+  return Array.isArray(v) ? v.map(String) : [];
+}
+
+/* ---------- خصائص العنصر ---------- */
+function dOf(it) { return (it && it.data && typeof it.data === 'object') ? it.data : {}; }
+function lessonOf(it) { return String(dOf(it).lesson || it.lesson || '').trim(); }
+function lessonNameOf(it) { return String(dOf(it).lessonName || it.lessonName || '').trim(); }
+function unitNameOf(it) { return String(it.unit || '').trim() || 'متفرقات'; }
+function kindBox(kind) { return kind === 'video' ? 'video' : kind === 'interactive' ? 'interactive' : kind === 'online' ? 'online' : kind === 'gov' ? 'gov' : 'explain'; }
+function groupKeyOf(it) { const b = String(dOf(it).box || it.box || '').trim(); return b || kindBox(it.kind || ''); }
+function trackOf(it) { return String(dOf(it).track || it.track || '').trim(); }
+function lessonOrder(l) { const i = ORDINALS.findIndex(o => String(l).endsWith(o)); return i < 0 ? 99 : i; }
+
+/* ================= مطابقة العناصر بمسار الشجرة ================= */
+/* الترمين: نفس قاعدة التطبيق (Drill.isBoth) — بيقبل 'both' أو «الترمين»، والترم الفاضي بيظهر في الاتنين */
+const TERM_BOTH = 'both';
+function isBothTerm(v) { const t = String(v == null ? '' : v).trim(); return t === TERM_BOTH || t === 'الترمين'; }
+function termMatches(v, term) { const t = String(v == null ? '' : v).trim(); return !t || isBothTerm(t) || t === term; }
+function termLabel(v) { const t = String(v == null ? '' : v).trim(); if (!t) return 'من غير ترم'; if (isBothTerm(t)) return 'الترمين'; return 'الترم ' + t; }
+function pickTerm(sc) {
+  const c = state.upTerm;
+  if (c === TERM_BOTH) return TERM_BOTH;
+  if (c === 'الأول' || c === 'الثاني') return c;
+  return (sc && sc.term) || '';
+}
+function matchScope(it, sc) {
+  if ((it.level || '') !== (sc.level || '')) return false;
+  if (sc.level === 'university') {
+    if (sc.faculty && (it.stage || '') !== sc.faculty) return false;
+    if (sc.year && (it.year || '') && String(it.year) !== String(sc.year)) return false;
+  } else if (sc.stage && (it.stage || '') !== sc.stage) return false;
+  if (sc.shared) {
+    // جوه «مشترك»: الأصل بس (الفروع بتظهر في الشعبة بتاعتها)
+    if (sharedIdOf(it) !== String(sc.shared) || sharedOfOf(it)) return false;
+  } else if (sc.track) {
+    const sh = sharedIdOf(it), shOf = sharedOfOf(it);
+    if (sh && !shOf) {
+      const g = sharedGroupOf(sh);
+      if (!g || (g.tracks || []).indexOf(sc.track) < 0) return false;
+      if (forkOf(it.id, sc.track)) return false;   // الشعبة دي عندها نسختها
+    } else {
+      const t = trackOf(it);
+      if (t && t !== sc.track) return false;
+    }
+  }
+  if (sc.term === TERM_BOTH) { if (!isBothTerm(it.term)) return false; }
+  else if (sc.term && !termMatches(it.term, sc.term)) return false;
+  if (sc.subject && (it.subject || '') !== sc.subject) return false;
+  return true;
+}
+function leafMatch(it, sc) {
+  if (!matchScope(it, sc)) return false;
+  const lesson = lessonOf(it);
+  if (sc.section === 'units') {
+    if (!lesson) return false;
+    if (sc.unit && unitNameOf(it) !== sc.unit) return false;
+    if (sc.lesson && lesson !== sc.lesson) return false;
+    if (sc.box && groupKeyOf(it) !== sc.box) return false;
+    return true;
+  }
+  if (lesson) return false;
+  const k = it.kind || '';
+  if (sc.section === 'books') return k === 'book';
+  if (sc.section === 'memo') return k === 'memo';
+  if (sc.section === 'review') return k === 'review';
+  if (sc.section === 'exam') return k === 'exam';
+  if (sc.section === 'online') return k === 'online';
+  if (sc.section === 'gov') return k === 'gov';
+  return false;
+}
+/* العدد جنب كل عقدة لازم يقول اللي جواها فعلًا — مش عدد العناصر اللي في المادة كلها */
+function nodeMatch(it, node) {
+  const sc = node.sc || {};
+  if (node.type === 'section') return leafMatch(it, sc);
+  if (node.type === 'box') return leafMatch(it, Object.assign({}, sc, { section: 'units' }));
+  if (node.type === 'unit') return matchScope(it, sc) && !!lessonOf(it) && unitNameOf(it) === sc.unit;
+  if (node.type === 'lesson') return matchScope(it, sc) && lessonOf(it) === sc.lesson;
+  return matchScope(it, sc);
+}
+function countOf(node) { let n = 0; for (const it of state.items) if (nodeMatch(it, node)) n++; return n; }
+
+/* ================= بناء الشجرة (كل مستوى عند فتحه) ================= */
+const kidsCache = new Map();
+function clearTreeCache() { kidsCache.clear(); }
+
+function serverSubjectList(levelId, stage, track) {
+  const s = (state.tree && state.tree.subjects) || {};
+  const k3 = track ? levelId + '|' + stage + '|' + track : null;
+  if (k3 && Array.isArray(s[k3]) && s[k3].length) return s[k3].map(String);
+  const k2 = levelId + '|' + stage;
+  if (Array.isArray(s[k2]) && s[k2].length) return s[k2].map(String);
+  return null;
+}
+function subjectsForNode(sc) {
+  // الجامعي: مفيش مفتاح مواد في الشجرة — التطبيق بياخد مواد الكلية من محتواه ومن كروت الشاشة
+  const base = sc.level === 'university' ? [] : (serverSubjectList(sc.level, sc.stage, sc.track) || fixedSubjects(sc.level, sc.stage, sc.track));
+  // المواد ملك للصف/الشعبة مش للترم: عشان فرع «الترمين» يعرض نفس مواد الترم الأول والتاني
+  const fromItems = [];
+  for (const it of state.items) {
+    if (!matchScope(it, { level: sc.level, stage: sc.stage, faculty: sc.faculty, year: sc.year, track: sc.track })) continue;
+    const s = String(it.subject || '').trim();
+    if (s && fromItems.indexOf(s) < 0) fromItems.push(s);
+  }
+  const out = [];
+  base.concat(fromItems).forEach(s => { if (s && out.indexOf(s) < 0) out.push(s); });
+  return out;
+}
+
+function mkNode(o) { return Object.assign({ kids: null }, o); }
+
+function childrenOf(node) {
+  if (node.kids) return node.kids;
+  const out = [];
+  const sc = node.sc;
+  if (node.type === 'level') {
+    const lv = levelOf(sc.level);
+    if (!lv) { node.kids = out; return out; }
+    if (lv.id === 'university') {
+      (state.tree.universities || []).forEach(u => {
+        out.push(mkNode({ key: 'u|' + u.id, type: 'uni', label: u.name, icon: '🏛️', cls: 'stg', sc: { level: 'university', uniId: u.id } }));
+      });
+    } else {
+      (lv.stages || []).forEach(st => {
+        out.push(mkNode({ key: 's|' + lv.id + '|' + st, type: 'stage', label: st, icon: '', cls: 'stg', sc: { level: lv.id, stage: st }, edit: { type: 'stage', levelId: lv.id, name: st } }));
+      });
+    }
+  } else if (node.type === 'uni') {
+    const u = (state.tree.universities || []).find(x => x.id === sc.uniId);
+    ((u && u.faculties) || []).forEach(f => {
+      out.push(mkNode({ key: 'f|' + sc.uniId + '|' + f, type: 'faculty', label: f, icon: '🎓', cls: 'stg', sc: { level: 'university', uniId: sc.uniId, faculty: f }, edit: { type: 'faculty', uniId: sc.uniId, name: f } }));
+    });
+  } else if (node.type === 'faculty') {
+    const n = uniYears(sc.faculty);
+    for (let y = 1; y <= n; y++) {
+      out.push(mkNode({ key: 'y|' + sc.faculty + '|' + y, type: 'year', label: 'السنة ' + y, icon: '', cls: '', sc: { level: 'university', faculty: sc.faculty, year: String(y) } }));
+    }
+  } else if (node.type === 'year' || node.type === 'stage') {
+    if (node.type === 'stage' && isThirdSec(sc.level, sc.stage)) {
+      TRACKS.forEach(tr => {
+        out.push(mkNode({ key: 'k|' + sc.stage + '|' + tr, type: 'track', label: 'شعبة ' + tr, icon: '🧭', cls: '', sc: { level: sc.level, stage: sc.stage, track: tr } }));
+      });
+      // خانتين المشترك — بتظهر في وضع الأدمن بس، والطلبة بيشوفوا ملفاتها جوه مواد الشعب
+      out.push(mkNode({ key: 'h|' + sc.stage, type: 'sharedroot', label: 'مشترك', icon: '🔗', cls: 'stg',
+        note: 'وضع الأدمن بس',
+        sc: { level: sc.level, stage: sc.stage } }));
+    } else {
+      ['الأول', 'الثاني'].forEach(t => {
+        out.push(mkNode({ key: 't|' + (sc.faculty || sc.stage) + '|' + (sc.year || '') + '|' + t, type: 'term', label: 'الترم ' + t, icon: '', cls: '', sc: Object.assign({}, sc, { term: t }) }));
+      });
+      // فرع «الترمين»: أي ملف يترفع جواه بياخد term='both' ويظهر للطالب في الترمين مع بعض
+      out.push(mkNode({ key: 't|' + (sc.faculty || sc.stage) + '|' + (sc.year || '') + '|' + TERM_BOTH, type: 'term', label: 'الترمين', icon: '', cls: '',
+        note: 'أي ملف هنا بيظهر للطالب في الترم الأول والتاني مع بعض',
+        sc: Object.assign({}, sc, { term: TERM_BOTH }) }));
+    }
+  } else if (node.type === 'sharedroot') {
+    sharedGroups().forEach(g => {
+      out.push(mkNode({ key: 'g|' + g.id, type: 'shared', label: String(g.label || g.id), icon: '🔗', cls: 'stg',
+        note: 'بيظهر في ' + ((g.tracks || []).join('، ') || '—'),
+        sc: { level: g.level || sc.level, stage: g.stage || sc.stage, shared: g.id } }));
+    });
+  } else if (node.type === 'shared') {
+    const g = sharedGroupOf(sc.shared) || { subjects: [] };
+    (g.subjects || []).forEach(sb => {
+      out.push(mkNode({ key: 'js|' + sc.shared + '|' + sb, type: 'subject', label: String(sb), icon: '📘', cls: 'stg',
+        sc: Object.assign({}, sc, { subject: String(sb) }), edit: null }));
+    });
+  } else if (node.type === 'track' || node.type === 'term') {
+    subjectsForNode(sc).forEach(s => {
+      const uniSub = sc.level === 'university';
+      out.push(mkNode({ key: 'j|' + (sc.faculty || sc.stage) + '|' + (sc.year || '') + '|' + (sc.track || '') + '|' + (sc.term || '') + '|' + s, type: 'subject', label: s, icon: '📘', cls: 'stg', sc: Object.assign({}, sc, { subject: s }),
+        edit: uniSub ? null : { type: 'subject', levelId: sc.level, stage: sc.stage, track: sc.track || '', name: s },
+        note: uniSub ? 'مواد الكلية بتيجي من محتوى التطبيق وكروت الشاشة — مش من اللوحة' : '' }));
+    });
+  } else if (node.type === 'subject') {
+    SUBJECT_BOXES.forEach(b => {
+      out.push(mkNode({ key: 'b|' + (sc.shared ? 'sh' + sc.shared + '|' : '') + (sc.faculty || sc.stage) + '|' + (sc.year || '') + '|' + (sc.track || '') + '|' + (sc.term || '') + '|' + sc.subject + '|' + b.id, type: b.id === 'units' ? 'box' : 'section', label: b.name, icon: b.icon, cls: '', sc: Object.assign({}, sc, { section: b.id }) }));
+    });
+  } else if (node.type === 'box') {
+    if (sc.section === 'units') {
+      const units = UNIT_DEFAULTS.slice();
+      for (const it of state.items) {
+        if (!matchScope(it, sc) || !lessonOf(it)) continue;
+        const u = unitNameOf(it);
+        if (units.indexOf(u) < 0) units.push(u);
+      }
+      units.forEach(u => {
+        out.push(mkNode({ key: 'n|' + sc.subject + '|' + u, type: 'unit', label: u, icon: '🧩', cls: '', sc: Object.assign({}, sc, { unit: u }) }));
+      });
+    } else {
+      out.push(mkNode({ key: node.key + '|leaf', type: 'section', label: 'الملفات', icon: '🗂️', cls: '', sc: node.sc }));
+    }
+  } else if (node.type === 'unit') {
+    const lessons = ((state.tree.lessons || {})[sc.subject + '|' + sc.unit] || []).map(String);
+    for (const it of state.items) {
+      if (!matchScope(it, sc)) continue;
+      const l = lessonOf(it);
+      if (!l || unitNameOf(it) !== sc.unit) continue;
+      if (lessons.indexOf(l) < 0) lessons.push(l);
+    }
+    lessons.sort((a, b) => lessonOrder(a) - lessonOrder(b));
+    lessons.forEach(l => {
+      const nm = (state.items.find(it => lessonOf(it) === l && matchScope(it, sc)) || {});
+      out.push(mkNode({ key: 'q|' + sc.subject + '|' + sc.unit + '|' + l, type: 'lesson', label: l, icon: '📑', cls: '', sc: Object.assign({}, sc, { lesson: l }) }));
+    });
+  } else if (node.type === 'lesson') {
+    LESSON_BOXES.forEach(b => {
+      out.push(mkNode({ key: 'x|' + sc.subject + '|' + sc.unit + '|' + sc.lesson + '|' + b.id, type: 'section', label: b.name, icon: b.icon, cls: '', sc: Object.assign({}, sc, { section: 'units', box: b.id }) }));
+    });
+  }
+  node.kids = out;
+  return out;
+}
+function rootNodes() {
+  if (kidsCache.has('root')) return kidsCache.get('root');
+  const out = state.tree.levels.map(lv => mkNode({
+    key: 'l|' + lv.id, type: 'level', label: lv.name || lv.short,
+    icon: lv.icon === 'pen' ? '✏️' : lv.icon === 'doc' ? '📄' : lv.icon === 'books' ? '📚' : '🎓',
+    cls: 'lvl', sc: { level: lv.id }, edit: { type: 'level', id: lv.id }
+  }));
+  kidsCache.set('root', out);
+  return out;
+}
+
+/* ================= حالات الظهور: ظاهر / باهت / مخفي =================
+   المصدر الوحيد للحقيقة: app_config → key = 'ui_home' → value.visibility
+   الشكل: { v: رقم إصدار, nodes: [ { k, id, s } ] }
+   s: 0 ظاهر · 1 باهت (باين للطالب ومش بيتفتح) · 2 مخفي
+   id: مسار بالسلايش — level/stage/term/subject/unit/box/lesson — والملف = content_items.id
+   العقدة الغايبة من nodes = ظاهر. الوراثة بادئة: عقدة حالتها 1 أو 2 بتحجب كل اللي مساره يبدأ منها.
+   الحالات عرض بس: مفيش أي حجب على مستوى الكتابة، والأدمن بيضيف جوه المخفي عادي. */
+const VIS_KEY = 'ui_home';
+const PANEL_VIS_KEY = 'panel_visibility';   // بند ١٩: علامات اللوحة في مفتاحها هي
+const VIS_LABEL = { 0: 'ظاهر', 1: 'باهت', 2: 'مخفي' };
+const VIS_TITLE = {
+  0: 'ظاهر للطالب',
+  1: 'باهت: الطالب شايفه في مكانه ومش قادر يفتحه',
+  2: 'مخفي: مش بيظهر للطالب خالص'
+};
+
+function visTermSeg(t) {
+  const v = String(t == null ? '' : t).trim();
+  if (!v) return '';
+  if (isBothTerm(v)) return 'both';
+  if (v === 'الأول' || v === 'الترم الأول' || v === '1') return '1';
+  if (v === 'الثاني' || v === 'الترم التاني' || v === 'الترم الثاني' || v === '2') return '2';
+  return v;
+}
+/* أجزاء المسار اللي بتسبق الوحدة/الخانة/الدرس */
+function visBase(sc) {
+  const p = [];
+  if (!sc) return p;
+  if (sc.level) p.push(String(sc.level));
+  if (sc.level === 'university') {
+    if (sc.faculty) p.push(String(sc.faculty));
+    if (sc.year) p.push(String(sc.year));
+  } else if (sc.stage) p.push(String(sc.stage));
+  if (sc.shared) { p.push('shared'); p.push(String(sc.shared)); }
+  const t = visTermSeg(sc.term);
+  if (t) p.push(t);
+  if (sc.subject) p.push(String(sc.subject));
+  return p.filter(x => String(x).trim() !== '');
+}
+function visJoin(a) { return a.map(x => String(x)).filter(x => String(x).trim() !== '').join('/'); }
+
+/* مفتاح خانة المادة بالإنجليزي — التطبيق بيطابق على kind بالحرف */
+const SECTION_KIND = { books: 'book', memo: 'memo', review: 'review', exam: 'exam', online: 'online', gov: 'gov' };
+function kindOfSection(sec) { return SECTION_KIND[String(sec || '')] || ''; }
+
+/* كل عقدة في الشجرة → عنوان أو أكتر في ماب الحالات */
+function visTargets(node) {
+  if (!node || !node.sc) return [];
+  const sc = node.sc, base = visBase(sc);
+  if (node.type === 'level') return [{ k: 'level', id: visJoin(base) }];
+  if (node.type === 'stage') return [{ k: 'stage', id: visJoin(base) }];
+  if (node.type === 'term') return [{ k: 'term', id: visJoin(base) }];
+  // الشعبة: مقطع زيادة #<اسم الشعبة> عشان مايتعارضش مع حالة الصف
+  if (node.type === 'track') return [{ k: 'track', id: visJoin(base.concat(['#' + String(sc.track || '')])) }];
+  if (node.type === 'sharedroot') return [{ k: 'shared', id: visJoin(base.concat(['shared'])) }];
+  if (node.type === 'shared') return [{ k: 'shared', id: visJoin(base) }];
+  if (node.type === 'subject') return [{ k: 'subject', id: visJoin(base) }];
+  if (node.type === 'unit') return [{ k: 'unit', id: visJoin(base.concat([sc.unit])) }];
+  // الدرس: ملفاته متوزعة على خاناته، فحالته بتتكتب على كل خانة عشان تمسك الدرس كله
+  if (node.type === 'lesson') {
+    return LESSON_BOXES.map(b => ({ k: 'lesson', id: visJoin(base.concat([sc.unit, b.id, sc.lesson])) }));
+  }
+  // خانة جوه درس (شرح / تدريبات / فيديو …): عنوانها وحدة/الخانة/الدرس
+  if (node.type === 'box' || node.type === 'section') {
+    if (sc.unit && sc.box && sc.lesson) return [{ k: 'box', id: visJoin(base.concat([sc.unit, sc.box, sc.lesson])) }];
+    // خانة مادة (كتب / مذكرات / مراجعات / امتحانات / أونلاين / حكومي): …/subject/<kind>
+    const kd = kindOfSection(sc.section);
+    if (kd && !/\|leaf$/.test(String(node.key || ''))) return [{ k: 'box', id: visJoin(base.concat([kd])) }];
+    return [];
+  }
+  return [];
+}
+/* مسار الملف من القيم المحفوظة في الصف نفسه (مش من الشاشة) */
+function itemPath(it) {
+  if (!it) return '';
+  const p = [];
+  if (it.level) p.push(String(it.level));
+  if (it.stage) p.push(String(it.stage));
+  if (it.level === 'university' && it.year) p.push(String(it.year));
+  const t = visTermSeg(it.term);
+  if (t) p.push(t);
+  if (it.subject) p.push(String(it.subject));
+  const d = dOf(it);
+  const unit = String(it.unit || '').trim();
+  if (!unit) {
+    const kd = String(d.box || it.box || '').trim();
+    if (kd) p.push(kd);
+    return visJoin(p);
+  }
+  p.push(unit);
+  const box = String(d.box || it.box || '').trim();
+  if (box) p.push(box);
+  const les = String(d.lesson || it.lesson || d.lessonName || it.lessonName || '').trim();
+  if (les) p.push(les);
+  return visJoin(p);
+}
+
+/* مسار العقدة من sc لما العقدة نفسها مالها عنوان (خانات المادة، عقدة «الملفات») */
+function visPathOfSc(sc) {
+  const p = visBase(sc);
+  if (sc && sc.unit) {
+    p.push(sc.unit);
+    if (sc.box) p.push(sc.box);
+    if (sc.lesson) p.push(sc.lesson);
+  } else {
+    const kd = kindOfSection(sc && sc.section);
+    if (kd) p.push(kd);
+  }
+  return visJoin(p);
+}
+function visOwn(ids) {
+  let worst = 0;
+  (ids || []).forEach(t => { const e = state.vis[t.id]; if (e && Number(e.s) > worst) worst = Number(e.s); });
+  return worst;
+}
+function visEffective(id) {
+  let worst = 0, by = '';
+  if (!id) return { s: 0, by: '' };
+  for (const k in state.vis) {
+    const e = state.vis[k];
+    if (!e) continue;
+    if (k === id || id.indexOf(k + '/') === 0) {
+      if (Number(e.s) > worst) { worst = Number(e.s); by = k; }
+    }
+  }
+  return { s: worst, by: by };
+}
+
+/* بند ١٩: العلامات بتتحفظ في مفتاح خاص باللوحة (panel_visibility) — مش بنكتب في ui_home.visibility
+   لحد ما الباني يأكد شكل المعرّفات اللي التطبيق بيقراها. مفيش أي كتابة على المفاتيح الحقيقية من هنا. */
+async function loadVis() {
+  state.vis = {}; state.visVer = 0; state.visReady = false;
+  /* المصدر اللي التطبيق بيقراه: ui_home → value.visibility = {v, nodes:[{k,id,s}]} */
+  let live = null;
+  try { const u0 = await sb.from('app_config').select('value').eq('key', VIS_KEY).limit(1);
+        live = (u0.data && u0.data[0]) ? cfgParse(u0.data[0].value).obj || {} : null; } catch (e) {}
+  const liveVis = (live && live.visibility && Array.isArray(live.visibility.nodes)) ? live.visibility : null;
+  if (liveVis) {
+    state.vis = {};
+    liveVis.nodes.forEach(n => {
+      const id = String((n && n.id) || '').trim(); const sv = Number(n && n.s);
+      if (!id || (sv !== 1 && sv !== 2)) return;
+      state.vis[id] = { s: sv, k: String((n && n.k) || '') };
+    });
+    state.visVer = Number(liveVis.v) || 0;
+    state.visReady = true; state.visImported = 0;
+    return;
+  }
+  const r = await sb.from('app_config').select('value').eq('key', PANEL_VIS_KEY).limit(1);
+  if (r.error) { state.visReady = null; return; }
+  const hasOwn = !!(r.data && r.data.length);
+  const own = cfgParse(hasOwn ? r.data[0].value : null).obj || {};
+  let arr = Array.isArray(own.nodes) ? own.nodes : [];
+  state.visVer = Number(own.v) || 0;
+  state.visImported = 0;
+  if (!hasOwn) {
+    // استيراد أول مرة من الخريطة القديمة اللي كانت في ui_home — قراءة بس، مفيش كتابة عليها
+    try {
+      const u = await sb.from('app_config').select('value').eq('key', VIS_KEY).limit(1);
+      const uv = cfgParse((u.data && u.data[0]) ? u.data[0].value : null).obj || {};
+      const old = uv.visibility || {};
+      if (Array.isArray(old.nodes) && old.nodes.length) {
+        arr = old.nodes;
+        state.visVer = Number(old.v) || 0;
+        state.visImported = arr.length;
+      }
+    } catch (e) {}
+  }
+  arr.forEach(n => {
+    const id = String((n && n.id) || '').trim();
+    const sv = Number(n && n.s);
+    if (!id || (sv !== 1 && sv !== 2)) return;
+    state.vis[id] = { s: sv, k: String((n && n.k) || '') };
+  });
+  state.visReady = true;
+}
+/* قراءة الصف، تعديل visibility بس، كتابة رجوع — ممنوع نمسح أي مفتاح تاني في ui_home */
+async function persistVis() {
+  const nodes = Object.keys(state.vis)
+    .map(id => ({ k: state.vis[id].k || 'node', id: id, s: Number(state.vis[id].s) }))
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const val = { v: (Number(state.visVer) || 0) + 1, nodes: nodes };
+  /* بنكتب في نفس المفتاح اللي التطبيق بيقراه (ui_home) وبنسيب كل مفتاح تاني جواه زي ما هو */
+  const cur = await sb.from('app_config').select('value').eq('key', VIS_KEY).limit(1);
+  if (cur.error) throw new Error(cur.error.message);
+  const row = (cur.data && cur.data[0]) ? cur.data[0] : null;
+  const parsed = cfgParse(row ? row.value : null);
+  if (parsed.bad) throw new Error('قيمة ui_home مش مقروءة — مش هكتب فوقها');
+  const nextObj = Object.assign({}, parsed.obj, { visibility: val });
+  const r = await sb.from('app_config').upsert({ key: VIS_KEY, value: cfgWrite(nextObj, row ? parsed.wasString : false) }, { onConflict: 'key' });
+  if (r.error) throw new Error(r.error.message);
+  /* نسخة في مفتاح اللوحة كسجل، ونزوّد إصدار ui_home زي ما قسم التصميم بيعمل */
+  try { await sb.from('app_config').upsert({ key: PANEL_VIS_KEY, value: val }, { onConflict: 'key' }); } catch (e) {}
+  try {
+    const vRow = await sb.from('app_config').select('value').eq('key', 'ui_home_version').limit(1);
+    const vNum = Number(String((vRow.data && vRow.data[0]) ? vRow.data[0].value : '0').replace(/"/g, '').trim()) || 0;
+    await sb.from('app_config').upsert({ key: 'ui_home_version', value: String(vNum + 1) }, { onConflict: 'key' });
+  } catch (e) {}
+  const back = await sb.from('app_config').select('value').eq('key', VIS_KEY).limit(1);
+  const backVis = cfgParse((back.data && back.data[0]) ? back.data[0].value : null).obj || {};
+  const backSig = JSON.stringify((backVis.visibility || {}).nodes || []);
+  if (backSig !== JSON.stringify(nodes)) throw new Error('القراءة الراجعة مختلفة — اتوقف');
+  state.visVer = val.v;
+}
+
+async function setVisTargets(ids, sv, label) {
+  if (!ids || !ids.length) return false;
+  const snap = {};
+  ids.forEach(t => { snap[t.id] = state.vis[t.id] ? { s: state.vis[t.id].s, k: state.vis[t.id].k } : null; });
+  ids.forEach(t => {
+    if (sv === 0) delete state.vis[t.id];
+    else state.vis[t.id] = { s: sv, k: t.k };
+  });
+  try { await persistVis(); }
+  catch (e) {
+    ids.forEach(t => { const old = snap[t.id]; if (old) state.vis[t.id] = old; else delete state.vis[t.id]; });
+    toast('مش قادر يحفظ الحالة: ' + e.message, 'err');
+    renderTree(); if (state.sel) renderMain();
+    return false;
+  }
+  toast('«' + (label || '') + '»: ' + VIS_LABEL[sv], 'ok');
+  renderTree(); if (state.sel) renderMain();
+  return true;
+}
+
+/* التلات أزرار: ✓ ظاهر · 👁 باهت · ✗ مخفي */
+function visChip(ids, label, ownOverride, inhId, wide) {
+  const own = (ownOverride == null) ? visOwn(ids) : ownOverride;
+  const inh = visEffective(inhId != null ? inhId : (ids && ids.length ? ids[0].id : ''));
+  const wrap = document.createElement('span');
+  wrap.className = 'vst' + (wide ? ' wide' : '') + (own === 0 && inh.s > 0 ? ' inh' : '');
+  wrap.title = 'الحالة: ' + VIS_LABEL[own] + (own === 0 && inh.s > 0 ? ' (محجوب من عقدة أعلى: ' + inh.by + ')' : '') + ' — دوس تغيّر';
+  wrap.onclick = e => { e.stopPropagation(); wrap.classList.toggle('open'); };
+  [0, 1, 2].forEach(sv => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'v' + sv + (own === sv ? ' on' : '');
+    b.textContent = sv === 0 ? '✓' : sv === 1 ? '👁' : '✗';
+    b.title = VIS_TITLE[sv];
+    b.onclick = e => { e.stopPropagation(); wrap.classList.remove('open'); setVisTargets(ids, sv, label); };
+    wrap.appendChild(b);
+  });
+  return wrap;
+}
+
+/* حالة الملف: من ماب الحالات، ولو مفيش مدخل بنقرا عمود active القديم */
+function itemVis(it) {
+  const e = state.vis[it.id];
+  if (e) return Number(e.s);
+  return it.active === false ? 2 : 0;
+}
+function itemVisChip(it) {
+  const own = itemVis(it);
+  const wrap = document.createElement('span');
+  wrap.className = 'vst wide';
+  wrap.title = 'حالة الملف: ' + VIS_LABEL[own];
+  [0, 1, 2].forEach(sv => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'v' + sv + (own === sv ? ' on' : '');
+    b.textContent = sv === 0 ? '✓' : sv === 1 ? '👁' : '✗';
+    b.title = VIS_TITLE[sv];
+    b.onclick = e => { e.stopPropagation(); setItemVis(it, sv); };
+    wrap.appendChild(b);
+  });
+  return wrap;
+}
+async function setItemVis(it, sv) {
+  const snap = state.vis[it.id] ? { s: state.vis[it.id].s, k: state.vis[it.id].k } : null;
+  const prevActive = it.active !== false;
+  if (sv === 0) delete state.vis[it.id]; else state.vis[it.id] = { s: sv, k: 'item' };
+  try { await persistVis(); }
+  catch (e) {
+    if (snap) state.vis[it.id] = snap; else delete state.vis[it.id];
+    return toast('مش قادر يحفظ الحالة: ' + e.message, 'err');
+  }
+  // نخلي عمود active متوافق مع المخفي، عشان أي نسخة تطبيق لسه بتقراه تفضل صح
+  const wantActive = (sv !== 2);
+  if (wantActive !== prevActive) {
+    const r = await sb.from('content_items').update({ active: wantActive }).eq('id', it.id);
+    if (r.error) toast('الحالة اتحفظت، بس عمود active ما اتحدّثش: ' + r.error.message, 'err');
+    else it.active = wantActive;
+  }
+  toast('«' + (it.title || 'الملف') + '»: ' + VIS_LABEL[sv], 'ok');
+  renderMain(); renderTree();
+}
+
+/* ================= رسم الشجرة ================= */
+function nodeVisible(node) {
+  const q = state.q.trim();
+  if (!q) return true;
+  if (String(node.label || '').indexOf(q) >= 0) return true;
+  const kids = childrenOf(node);
+  return kids.some(nodeVisible);
+}
+function renderTree() {
+  const host = $('#tree');
+  const roots = rootNodes();
+  if (!roots.length) { host.innerHTML = '<div class="tnote">مفيش مراحل على السيرفر.</div>'; return; }
+  host.innerHTML = '';
+  roots.forEach(n => { if (nodeVisible(n)) host.appendChild(renderNode(n, 0)); });
+}
+function renderNode(node, depth) {
+  const wrap = document.createElement('div');
+  const row = document.createElement('div');
+  const vids = visTargets(node);
+  const ownVis = visOwn(vids);
+  const effVis = vids.length ? Math.max(ownVis, visEffective(vids[0].id).s) : visEffective(visPathOfSc(node.sc)).s;
+  row.className = 'tn ' + (node.cls || '') + (isSelected(node) ? ' sel' : '')
+    + (effVis === 2 ? ' st2' : effVis === 1 ? ' st1' : '');
+  row.dataset.key = node.key;
+  row.draggable = false;
+
+  const kids = childrenOf(node);
+  const open = state.open.has(node.key);
+  const expandable = node.type !== 'section';
+  const caret = document.createElement('button');
+  caret.className = 'caret' + (expandable ? '' : ' empty');
+  caret.textContent = open ? '▾' : '◂';
+  caret.onclick = e => { e.stopPropagation(); toggleOpen(node.key); };
+  row.appendChild(caret);
+
+  const ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = node.icon || ''; row.appendChild(ico);
+  const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = node.label; lbl.title = node.label; row.appendChild(lbl);
+  if (node.note) {
+    const info = document.createElement('span'); info.className = 'ico'; info.textContent = 'ⓘ'; info.title = node.note;
+    info.style.opacity = '.7'; row.appendChild(info);
+  }
+  const c = document.createElement('span'); const n = countOf(node);
+  c.className = 'cnt' + (n ? '' : ' zero'); c.textContent = n; row.appendChild(c);
+  // حالات الظهور على كل عقدة ليها عنوان في الماب (مرحلة/صف/ترم/مادة/وحدة/درس/خانة)
+  if (vids.length) row.appendChild(visChip(vids, node.label));
+  // «+» ظاهر على كل مستوى، والنص بيقول اللي بيحصل فعلًا
+  const plusSpec = plusFor(node);
+  if (plusSpec) {
+    const add = document.createElement('button');
+    add.className = 'tn-add'; add.type = 'button'; add.textContent = '+';
+    add.title = plusSpec.title;
+    add.onclick = e => { e.stopPropagation(); plusSpec.run(); };
+    row.appendChild(add);
+  }
+
+  // ✎ و🗑 بيظهروا بس للأنواع اللي ليها تنفيذ فعلي (مرحلة/صف/مادة).
+  // سطر الكلية مكان فيه زرارين بيقولوا «اتنفذ» ومبيعملوش حاجة — اتشالوا.
+  const canEditNode = !!(node.edit && ['level', 'stage', 'subject'].indexOf(node.edit.type) >= 0);
+  if (canEditNode || node.type === 'stage') {
+    const acts = document.createElement('span'); acts.className = 'acts';
+    const mkBtn = (txt, title, fn, disabled) => {
+      const b = document.createElement('button'); b.textContent = txt; b.title = title;
+      if (disabled) { b.disabled = true; b.style.opacity = '.3'; b.style.cursor = 'default'; }
+      else b.onclick = e => { e.stopPropagation(); fn(); };
+      acts.appendChild(b);
+      return b;
+    };
+    // ترتيب الصفوف والمواد — أسهم فوق/تحت (المستويات نفسها مش بتترتب من هنا)
+    if (node.type === 'stage') {
+      const lv = levelOf(node.sc.level) || { stages: [] };
+      const idx = lv.stages.indexOf(node.label);
+      mkBtn('▲', 'طلّع فوق', () => moveStage(node.sc.level, node.label, -1), idx <= 0);
+      mkBtn('▼', 'نزّل تحت', () => moveStage(node.sc.level, node.label, 1), idx < 0 || idx >= lv.stages.length - 1);
+      mkBtn('↺', 'رجّع كل عناصر الصف المؤرشفة', () => restoreStageItems(node.sc.level, node.label));
+    }
+    if (node.edit && node.edit.type === 'subject') {
+      const list = currentSubjectList(node.sc);
+      const idx = list.indexOf(node.edit.name);
+      mkBtn('▲', 'طلّع فوق', () => moveSubject(node.sc, node.edit.name, -1), idx <= 0);
+      mkBtn('▼', 'نزّل تحت', () => moveSubject(node.sc, node.edit.name, 1), idx < 0 || idx >= list.length - 1);
+    }
+    if (canEditNode) {
+      mkBtn('✎', 'إعادة تسمية', () => renameNode(node));
+      mkBtn('🗑', 'حذف', () => deleteNode(node));
+    }
+    row.appendChild(acts);
+  }
+
+  row.onclick = () => selectNode(node);
+  row.ondblclick = () => toggleOpen(node.key);
+  if (node.type === 'section') {
+    row.ondragover = e => { e.preventDefault(); row.classList.add('drop'); };
+    row.ondragleave = () => row.classList.remove('drop');
+    row.ondrop = e => { e.preventDefault(); row.classList.remove('drop'); handleDrop(e.dataTransfer, node); };
+  }
+  wrap.appendChild(row);
+  if (open) {
+    const box = document.createElement('div'); box.className = 'kids';
+    if (node.note) { const nt = document.createElement('div'); nt.className = 'tnote'; nt.textContent = node.note; box.appendChild(nt); }
+    if (kids.length) kids.forEach(k => { if (nodeVisible(k)) box.appendChild(renderNode(k, depth + 1)); });
+    else if (!node.note) box.innerHTML = '<div class="tnote">مفيش عناصر تحت دي بعد.</div>';
+    wrap.appendChild(box);
+  }
+  return wrap;
+}
+function toggleOpen(key) {
+  if (state.open.has(key)) state.open.delete(key); else state.open.add(key);
+  renderTree();
+}
+function isSelected(node) {
+  const s = state.sel;
+  if (!s) return false;
+  if (node.type !== 'section') return false;
+  return s.key === node.key;
+}
+function selectNode(node) {
+  if (node.type !== 'section') {
+    // العُقد الوسطانية: تفتح/تقفل بدل ما تختار
+    toggleOpen(node.key);
+    return;
+  }
+  state.sel = { key: node.key, sc: node.sc, label: node.label, path: pathOf(node) };
+  state.upTerm = (node.sc && node.sc.term) || '';
+  state.open.add(node.key);
+  renderTree();
+  renderMain();
+}
+function pathOf(node) {
+  const sc = node.sc;
+  const lv = levelOf(sc.level);
+  const parts = [];
+  parts.push(lv ? (lv.short || lv.name) : sc.level);
+  if (sc.level === 'university') {
+    const u = (state.tree.universities || []).find(x => x.id === sc.uniId);
+    if (u) parts.push(u.name);
+    if (sc.faculty) parts.push(sc.faculty);
+    if (sc.year) parts.push('السنة ' + sc.year);
+  } else {
+    if (sc.stage) parts.push(sc.stage);
+    if (sc.track) parts.push('شعبة ' + sc.track);
+  }
+  if (sc.term) parts.push(termLabel(sc.term));
+  if (sc.subject) parts.push(sc.subject);
+  if (sc.section === 'units') {
+    parts.push('الوحدات والدروس');
+    if (sc.unit) parts.push(sc.unit);
+    if (sc.lesson) parts.push(sc.lesson);
+    if (sc.box) { const b = LESSON_BOXES.find(x => x.id === sc.box); parts.push(b ? b.name : sc.box); }
+  } else {
+    const b = SUBJECT_BOXES.find(x => x.id === sc.section);
+    parts.push(b ? b.name : sc.section);
+  }
+  return parts;
+}
+
+/* ================= الشاشة الرئيسية ================= */
+function selItems() {
+  const sc = state.sel.sc;
+  const list = state.items.filter(it => leafMatch(it, sc));
+  list.sort((a, b) => {
+    const pa = Number(a.position || 0), pb = Number(b.position || 0);
+    if (pa !== pb) return pa - pb;
+    return String(b.added || '').localeCompare(String(a.added || ''));
+  });
+  return list;
+}
+function renderMain() {
+  const s = state.sel;
+  const crumb = $('#crumb'), tools = $('#mainTools'), dz = $('#dropzoneWrap'), items = $('#items');
+  if (!s) {
+    crumb.innerHTML = '<span class="chip">اختار خانة من الشجرة</span>';
+    tools.innerHTML = '';
+    dz.innerHTML = '';
+    items.innerHTML = '<div class="empty">اختار أي خانة من الشجرة على اليمين، وبعدها اسحب الملفات عليها أو على المساحة اللي تحت.</div>';
+    return;
+  }
+  crumb.innerHTML = s.path.map((p, i) => '<span class="chip' + (i === s.path.length - 1 ? ' now' : '') + '">' + esc(p) + '</span>').join('');
+  if (s.sc && s.sc.level === 'university') {
+    banner('مواد الكلية بتيجي من محتوى التطبيق ومن كروت الشاشة، مش من اللوحة. هنا بتضيف الملفات تحت المادة، بس مش بتنشئ مادة جديدة ولا بتغيّر اسمها.', 'info');
+  }
+  tools.innerHTML = '';
+  const bAdd = document.createElement('button'); bAdd.className = 'btn btn-sm'; bAdd.textContent = 'رفع ملفات';
+  bAdd.onclick = () => pickFiles();
+  tools.appendChild(bAdd);
+  const bOpen = document.createElement('button'); bOpen.className = 'btn btn-sm btn-ghost'; bOpen.textContent = 'تحديث';
+  bOpen.onclick = () => reload(true);
+  tools.appendChild(bOpen);
+  const bCov = document.createElement('button');
+  bCov.className = 'btn btn-sm btn-ghost'; bCov.textContent = 'ولّد الأغلفة الناقصة';
+  bCov.title = 'يولّد صورة أول صفحة لكل PDF ملوش غلاف — من غير ما يلمس الملفات نفسها';
+  bCov.onclick = () => backfillCovers();
+  tools.appendChild(bCov);
+  renderClipBar();
+  // اختيار الترم — بيظهر بس لو المكان اللي واقف فيه عنده ترم (الثالث الثانوي شعبة، مفيش عنده ترم)
+  if (s.sc && s.sc.term) {
+    const tp = document.createElement('span'); tp.className = 'term-pick';
+    const lbl = document.createElement('span'); lbl.className = 'tp-label'; lbl.textContent = 'الترم:';
+    tp.appendChild(lbl);
+    [['الأول', 'الترم الأول'], ['الثاني', 'الترم التاني'], [TERM_BOTH, 'الترمين']].forEach(pair => {
+      const v = pair[0], l = pair[1];
+      const c = document.createElement('button');
+      c.className = 'btn btn-sm ' + (((state.upTerm || s.sc.term) === v) ? 'btn-primary' : 'btn-ghost');
+      c.textContent = l;
+      c.title = v === TERM_BOTH ? 'الملف هيظهر في الترم الأول والتاني مع بعض' : 'الملف هيظهر في ' + l + ' بس';
+      c.onclick = () => { state.upTerm = v; renderMain(); };
+      tp.appendChild(c);
+    });
+    tools.appendChild(tp);
+  }
+
+  dz.innerHTML = '<div class="dropzone" id="dz" role="button" tabindex="0">'
+    + '<b>الملفات هتتحفظ في: ' + esc(s.path.join(' / ')) + '</b>'
+    + '<div style="margin-top:10px"><button class="btn btn-primary" id="dzPick" type="button">اختار ملفات من الجهاز</button></div>'
+    + '<div style="font-size:12.5px;margin-top:8px">أو اسحب الملفات وأفلتها هنا · الحد الأقصى للملف 50 ميجا'
+    + (s.sc && s.sc.term ? ' · الترم: ' + esc(termLabel(state.upTerm || s.sc.term)) : '') + '</div></div>';
+  const zone = $('#dz');
+  const openPicker = () => pickFiles();
+  zone.onclick = openPicker;
+  $('#dzPick').onclick = e => { e.stopPropagation(); openPicker(); };
+  zone.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker(); } };
+  zone.ondragover = e => { e.preventDefault(); zone.classList.add('hot'); };
+  zone.ondragleave = () => zone.classList.remove('hot');
+  zone.ondrop = e => { e.preventDefault(); zone.classList.remove('hot'); uploadFiles(Array.from(e.dataTransfer.files || [])); };
+
+  const list = selItems();
+  if (!list.length) {
+    items.innerHTML = '<div class="empty">الخانة دي فاضية. اسحب ملفات فوق أو اضغط «رفع ملفات».</div>';
+    return;
+  }
+  items.innerHTML = '<div class="tnote" style="padding:0 2px 4px">' + list.length + ' ملف · الترتيب في التطبيق: الأحدث أولًا</div>';
+  list.forEach(it => items.appendChild(itemRow(it)));
+}
+/* المسار الكامل لصف الملف — من القيم المحفوظة في الصف نفسه، مش من الشاشة */
+function levelShort(id) { const L = LEVELS0.find(x => x.id === id); return L ? L.short : (id || '—'); }
+function boxLabelOf(it) {
+  const d = it.data || {};
+  const b = String(d.box || it.box || '');
+  // خانة درس (شرح/قصة/فيديو…) بنسميها باسمها؛ وخانة مادة بنسميها باسم الخانة اللي في الشجرة (كتب/مذكرات…)
+  if (LESSON_BOXES.some(x => x.id === b)) return kindLabel(b);
+  const sec = SUBJECT_BOXES.find(x => x.kind && x.kind === String(it.kind || ''));
+  if (sec) return sec.name;
+  return kindLabel(b || it.kind || '');
+}
+function pathParts(it) {
+  const d = it.data || {};
+  const p = [];
+  p.push(it.academic_year ? ('سنة ' + String(it.academic_year)) : 'بدون سنة');
+  if (it.level) p.push(levelShort(it.level));
+  if (it.stage) p.push(it.stage);
+  if (d.shared && !d.shared_of) p.push('مشترك');
+  if (d.track) p.push('شعبة ' + d.track); else p.push(termLabel(it.term));
+  if (it.subject) p.push(it.subject);
+  if (it.unit) p.push(it.unit);
+  if (it.lesson) p.push(it.lesson);
+  p.push(boxLabelOf(it));
+  return p;
+}
+/* سطر واحد تحت اسم الملف بنفس أسلوب التطبيق — قرار مستر أحمد (١٥/١٢):
+   الصف · المادة · الخانة · الشعبة/الترم · السنة
+   مثال: ثالثة ثانوي · الجغرافيا · كتب دراسية · أدبي · 2027
+         أولى ثانوي · التاريخ · مذكرات · ف 1 · 2027
+   كل القيم من الصف المحفوظ على السيرفر — مفيش كتابة يدوية. */
+const ORD_F = { 'الأول': 'أولى', 'الثاني': 'تانية', 'الثالث': 'تالتة', 'الرابع': 'رابعة', 'الخامس': 'خامسة', 'السادس': 'سادسة' };
+const LEVEL_WORD = { primary: 'ابتدائي', prep: 'إعدادي', secondary: 'ثانوي', university: 'جامعة' };
+const SECTION_WORD = { books: 'كتب دراسية', memo: 'مذكرات', review: 'مراجعات', exam: 'امتحانات', online: 'أونلاين', gov: 'حكومي' };
+function stagePhrase(it) {
+  if (it.level === 'university') return 'جامعة';
+  const ord = ORD_F[String(it.stage || '')];
+  const lv = LEVEL_WORD[it.level] || '';
+  if (ord && lv) return ord + ' ' + lv;
+  return [String(it.stage || ''), lv].filter(Boolean).join(' ');
+}
+function boxWord(it) {
+  const d = it.data || {};
+  const b = String(d.box || it.box || '');
+  if (LESSON_BOXES.some(x => x.id === b)) return kindLabel(b);
+  const sec = SUBJECT_BOXES.find(x => x.kind && x.kind === String(it.kind || ''));
+  if (sec) return SECTION_WORD[sec.id] || sec.name;
+  return kindLabel(b || it.kind || '');
+}
+function termShort(v) {
+  const t = String(v == null ? '' : v).trim();
+  if (t === 'الأول') return 'ف 1';
+  if (t === 'الثاني') return 'ف 2';
+  return ''; // الترمين أو من غير ترم = مفيش فاصل ترم
+}
+function rowLineParts(it) {
+  const d = it.data || {};
+  const p = [];
+  const st = stagePhrase(it);
+  if (st) p.push(st);
+  if (it.level === 'university' && it.stage) p.push(String(it.stage)); // الكلية
+  if (it.subject) p.push(String(it.subject));
+  p.push(boxWord(it));
+  if (d.track) p.push(String(d.track));
+  const ts = termShort(it.term);
+  if (ts) p.push(ts);
+  p.push(it.academic_year ? String(it.academic_year) : 'بدون سنة');
+  return p;
+}
+function pathLine(it) {
+  const p = rowLineParts(it);
+  return '<div class="path">' + p.map((x, i) => (i ? '<span class="sep">·</span>' : '')
+    + '<span class="' + (i === p.length - 1 && !it.academic_year ? 'no' : '') + '">' + esc(x) + '</span>').join('') + '</div>';
+}
+function itemRow(it) {
+  const d = document.createElement('div');
+  const iv = itemVis(it);
+  const inh = visEffective(itemPath(it));
+  d.className = 'it' + (iv === 2 ? ' off' : iv === 1 ? ' dim' : '');
+  d.dataset.id = it.id || '';
+  d.title = pathParts(it).join(' ‹ '); // المسار الكامل في التلميح
+  const covUrl = String(dOf(it).cover || it.cover || '');
+  if (covUrl) {
+    const im = document.createElement('img');
+    im.className = 'cov'; im.src = covUrl; im.alt = ''; im.loading = 'lazy';
+    d.appendChild(im);
+  }
+  const size = dOf(it).size;
+  const kind = it.kind || '';
+  const t = document.createElement('div'); t.className = 't';
+  t.innerHTML = '<div class="tt" title="' + esc(it.title) + '">' + esc(it.title || '(بدون اسم)') + '</div>'
+    + pathLine(it)
+    + '<div class="mm">'
+    + (size ? '<span>' + esc(fmtSize(size)) + '</span>' : '')
+    + '<span>أضيف: <span dir="ltr">' + esc(fmtDate(it.added)) + '</span></span>'
+    + (it.academic_year ? '' : '<span class="tag amber">بدون سنة</span>')
+    + (sharedIdOf(it) ? (sharedOfOf(it) ? '<span class="tag">فرع ' + esc(String(dOf(it).track || '')) + '</span>' : '<span class="tag">مشترك</span>') : '')
+    + (iv === 2 ? '<span class="tag red">مخفي</span>' : iv === 1 ? '<span class="tag amber">باهت</span>' : '<span class="tag green">ظاهر</span>')
+    + (iv === 0 && inh.s > 0 ? '<span class="tag amber" title="محجوب من عقدة أعلى: ' + esc(inh.by) + '">محجوب بالأب</span>' : '')
+    + '</div>';
+  d.appendChild(t);
+
+  const ops = document.createElement('div'); ops.className = 'ops';
+  const cb = document.createElement('input');
+  cb.type = 'checkbox'; cb.className = 'it-cb';
+  cb.checked = isItemSel(it);
+  cb.disabled = !clip();
+  cb.title = clip() ? 'ضيفه/شيله من الملفات اللي هتتنقل' : 'دوس «نقل» أو «نسخ» على أي ملف الأول';
+  cb.onclick = e => e.stopPropagation();
+  cb.onchange = () => toggleItemSel(it, cb.checked);
+  ops.appendChild(cb);
+  const file = String(it.file || '');
+  if (file) {
+    const a = document.createElement('a'); a.className = 'btn btn-sm btn-ghost'; a.textContent = 'فتح'; a.href = file; a.target = '_blank'; a.rel = 'noopener';
+    ops.appendChild(a);
+  }
+  const ren = document.createElement('button'); ren.className = 'btn btn-sm'; ren.textContent = 'تسمية';
+  ren.onclick = () => renameItem(it); ops.appendChild(ren);
+  const yr = document.createElement('button'); yr.className = 'btn btn-sm'; yr.textContent = 'السنة';
+  yr.title = 'تحديد السنة الدراسية للملف ده';
+  yr.onclick = () => setItemYear(it); ops.appendChild(yr);
+  const trm = document.createElement('button'); trm.className = 'btn btn-sm'; trm.textContent = 'الترم';
+  trm.title = 'الترم اللي الملف هيظهر فيه للطالب';
+  trm.onclick = () => setItemTerm(it); ops.appendChild(trm);
+  const vlab = document.createElement('span');
+  vlab.className = 'vis-hint'; vlab.textContent = 'الحالة:';
+  vlab.title = '✓ ظاهر · 👁 باهت (باين ومش بيتفتح) · ✗ مخفي';
+  ops.appendChild(vlab);
+  ops.appendChild(itemVisChip(it));
+  const mv = document.createElement('button'); mv.className = 'btn btn-sm'; mv.textContent = 'نقل';
+  mv.title = 'حدده للنقل، وبعدين افتح المكان واضغط «نقل إلى هنا»';
+  mv.onclick = () => startClip(it, 'move'); ops.appendChild(mv);
+  const cp = document.createElement('button'); cp.className = 'btn btn-sm btn-ghost'; cp.textContent = 'نسخ';
+  cp.title = 'نسخة من الملف في مكان تاني — الأصل بيفضل';
+  cp.onclick = () => startClip(it, 'copy'); ops.appendChild(cp);
+  const up = document.createElement('button'); up.className = 'btn btn-sm btn-ghost'; up.textContent = '▲';
+  up.title = 'طلّع فوق'; up.onclick = () => moveItemPos(it, -1); ops.appendChild(up);
+  const dn = document.createElement('button'); dn.className = 'btn btn-sm btn-ghost'; dn.textContent = '▼';
+  dn.title = 'نزّل تحت'; dn.onclick = () => moveItemPos(it, 1); ops.appendChild(dn);
+  const del = document.createElement('button'); del.className = 'btn btn-sm btn-danger';
+  del.textContent = (isSharedBase(it) && inTrackView()) ? ('شيل من ' + String(state.sel.sc.track)) : 'حذف';
+  del.onclick = () => deleteItem(it); ops.appendChild(del);
+  if (sharedOfOf(it)) {
+    const rst = document.createElement('button'); rst.className = 'btn btn-sm btn-ghost'; rst.textContent = 'رجّع الأصل';
+    rst.title = 'يشيل نسخة الشعبة دي ويرجّع الملف المشترك زي ما هو';
+    rst.onclick = () => restoreSharedFork(it); ops.appendChild(rst);
+  }
+  d.appendChild(ops);
+  return d;
+}
+function kindLabel(k) {
+  return ({ book: 'كتاب', memo: 'مذكرة', review: 'مراجعة', exam: 'امتحان', online: 'أونلاين', gov: 'حكومي', lesson: 'درس', explain: 'شرح', video: 'فيديو', interactive: 'تفاعلي', story: 'قصة', slides: 'شرائح', product: 'منتج' })[k] || k || '—';
+}
+
+/* ================= المتجر =================
+   store_items: id, title, price, active, data (jsonb).
+   السعر قبل الخصم بيتخزن في data.was_price (مفيش عمود جديد)، والنسبة = round((was - price) / was * 100).
+   «العروض» = المنتجات اللي data.was_price أكبر من السعر. زر «إشعار بالعرض» بيظهر بس لو فيه خصم
+   وبينادي notify_store('offer', id). سويتشات الإشعارات على جدول devices: store_notify / offer_notify
+   (افتراضي false) و content_notify (افتراضي true). */
+function storeDataOf(it) { const d = it && it.data; return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {}; }
+function wasPriceOf(it) { const v = Number(storeDataOf(it).was_price); return (isFinite(v) && v > 0) ? v : 0; }
+function storeDiscount(it) {
+  const p = Number(it && it.price) || 0, w = wasPriceOf(it);
+  if (!w || w <= p) return 0;
+  return Math.round((w - p) / w * 100);
+}
+function moneyEG(v) { const n = Number(v) || 0; return (Math.round(n * 100) / 100).toString(); }
+async function loadStore() {
+  const r = await sb.from('store_items').select('*').order('id');
+  if (r.error) { state.store = []; state.storeErr = r.error.message; return; }
+  state.store = r.data || [];
+  state.storeErr = '';
+}
+async function loadDeviceNotify() {
+  state.devices = null;
+  const r = await sb.from('devices').select('store_notify,offer_notify,content_notify');
+  if (r.error) { state.devices = { err: r.error.message }; return; }
+  const rows = r.data || [];
+  const on = k => rows.filter(x => x && x[k] === true).length;
+  state.devices = { total: rows.length, store: on('store_notify'), offer: on('offer_notify'), content: on('content_notify') };
+}
+/* نداء الإشعار على السيرفر: notify_store(kind, id). بنجرب أسماء الباراميترات الشائعة مرة واحدة بس لو الدالة مش موجودة. */
+async function callNotifyStore(kind, id) {
+  const tries = [{ kind: kind, id: id }, { p_kind: kind, p_id: id }, { p_type: kind, p_id: id }, { type: kind, id: id }];
+  let last = '';
+  for (const args of tries) {
+    const r = await sb.rpc('notify_store', args);
+    if (!r.error) return { ok: true };
+    last = String((r.error && r.error.message) || r.error || '');
+    if (!/does not exist|schema cache|Could not find the function|no function matches/i.test(last)) return { ok: false, error: last };
+  }
+  return { ok: false, error: last };
+}
+function storeStateId(it) { return 'store/' + String(it.id); }
+function storeStateOf(it) { const e = state.vis[storeStateId(it)]; return e ? Number(e.s) : 0; }
+function storeStateChip(it) {
+  const own = storeStateOf(it);
+  const wrap = document.createElement('span');
+  wrap.className = 'vst';
+  wrap.title = 'حالة المنتج للعملاء: ' + VIS_LABEL[own];
+  wrap.onclick = e => { e.stopPropagation(); wrap.classList.toggle('open'); };
+  [0, 1, 2].forEach(sv => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'v' + sv + (own === sv ? ' on' : '');
+    b.textContent = sv === 0 ? '✓' : sv === 1 ? '👁' : '✗';
+    b.title = VIS_TITLE[sv];
+    b.onclick = async e => {
+      e.stopPropagation();
+      wrap.classList.remove('open');
+      await setVisTargets([{ k: 'store', id: storeStateId(it) }], sv, it.title || 'منتج');
+      renderStoreRows();
+    };
+    wrap.appendChild(b);
+  });
+  return wrap;
+}
+function renderStoreRows() {
+  const box = $('#storeRows');
+  if (!box) return;
+  const all = state.store || [];
+  const list = state.storeFilter === 'offers' ? all.filter(it => storeDiscount(it) > 0) : all;
+  if (state.storeErr) { box.innerHTML = '<div class="hint">مش قادر أقرا المتجر: ' + esc(state.storeErr) + '</div>'; return; }
+  if (!all.length) { box.innerHTML = '<div class="hint">مفيش منتجات في المتجر لسه — المنتجات بتتضاف من تطبيق الأدمن، وهنا بتظبط سعرها والسعر قبل الخصم.</div>'; return; }
+  if (!list.length) { box.innerHTML = '<div class="hint">مفيش منتجات عليها خصم دلوقتي.</div>'; return; }
+  box.innerHTML = '';
+  list.forEach(it => {
+    const pct = storeDiscount(it);
+    const row = document.createElement('div');
+    row.className = 'st-row';
+    row.style.cssText = 'display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)';
+    row.innerHTML = '<div style="flex:1 1 160px;min-width:140px"><div style="font-weight:600">' + esc(it.title || '(بدون اسم)') + '</div>'
+      + '<div class="hint">' + (pct ? ('خصم ' + pct + '٪') : 'من غير خصم') + '</div></div>'
+      + '<label style="flex:0 0 96px"><div class="hint">السعر</div><input class="st-price" data-id="' + esc(String(it.id)) + '" inputmode="decimal" value="' + esc(moneyEG(it.price)) + '" style="width:96px"></label>'
+      + '<label style="flex:0 0 120px"><div class="hint">السعر قبل الخصم</div><input class="st-was" data-id="' + esc(String(it.id)) + '" inputmode="decimal" value="' + (wasPriceOf(it) ? esc(moneyEG(wasPriceOf(it))) : '') + '" placeholder="—" style="width:120px"></label>'
+      + '<span class="st-pct" data-id="' + esc(String(it.id)) + '" style="min-width:64px;font-weight:600">' + (pct ? (pct + '٪') : '—') + '</span>';
+    row.appendChild(storeStateChip(it));
+    if (pct) {
+      const b = document.createElement('button');
+      b.className = 'btn btn-sm'; b.textContent = 'إشعار بالعرض';
+      b.onclick = () => sendOfferNotice(it);
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+  });
+}
+function numFrom(el) {
+  return String(el.value || '').trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+}
+async function saveStore() {
+  const msg = $('#storeMsg');
+  const setMsg2 = (t, cls) => { if (msg) { msg.textContent = t; msg.className = 'hint' + (cls ? ' ' + cls : ''); } };
+  const rows = (state.store || []);
+  const byId = {};
+  rows.forEach(it => { byId[String(it.id)] = it; });
+  const next = {};
+  const bad = [];
+  Array.prototype.forEach.call(document.querySelectorAll('#storeRows .st-price'), el => {
+    const id = el.getAttribute('data-id');
+    const v = numFrom(el), n = Number(v);
+    if (!v || !isFinite(n) || n < 0) { bad.push('سعر غير صالح: ' + ((byId[id] || {}).title || id)); return; }
+    next[id] = next[id] || {}; next[id].price = n;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#storeRows .st-was'), el => {
+    const id = el.getAttribute('data-id');
+    const v = numFrom(el);
+    if (!v) { next[id] = next[id] || {}; next[id].was = 0; return; }
+    const n = Number(v);
+    if (!isFinite(n) || n < 0) { bad.push('السعر قبل الخصم غير صالح: ' + ((byId[id] || {}).title || id)); return; }
+    next[id] = next[id] || {}; next[id].was = n;
+  });
+  if (bad.length) return setMsg2(bad[0], 'err');
+  let changed = 0;
+  for (const id of Object.keys(next)) {
+    const it = byId[id]; if (!it) continue;
+    const curP = Number(it.price) || 0, curW = wasPriceOf(it);
+    const p = (next[id].price != null) ? next[id].price : curP;
+    const w = (next[id].was != null) ? next[id].was : curW;
+    if (p === curP && w === curW) continue;
+    if (w && w <= p) return setMsg2('السعر قبل الخصم لازم يكون أكبر من السعر: ' + (it.title || id), 'err');
+    const d = Object.assign({}, storeDataOf(it));
+    if (w > 0) d.was_price = w; else delete d.was_price;
+    const r = await sb.from('store_items').update({ price: p, data: d }).eq('id', it.id);
+    if (r.error) return setMsg2('مش قادر يحفظ: ' + r.error.message, 'err');
+    it.price = p; it.data = d; changed++;
+  }
+  setMsg2(changed ? ('اتحفظ ' + changed + ' منتج') : 'مفيش تغيير', changed ? '' : '');
+  renderStoreRows();
+}
+async function sendOfferNotice(it) {
+  const pct = storeDiscount(it);
+  if (!pct) return toast('مفيش خصم على المنتج ده', 'err');
+  const ok = await confirmDialog({
+    title: 'إشعار بالعرض',
+    body: 'هيتبعت إشعار عرض لكل الأجهزة المفعّلة إشعارات المتجر:\n«خصم ' + pct + '٪ على ' + String(it.title || '') + '»'
+      + '\nالسعر ' + moneyEG(it.price) + ' جنيه بدل ' + moneyEG(wasPriceOf(it)) + '.',
+    ok: 'ابعت الإشعار'
+  });
+  if (!ok) return;
+  const r = await callNotifyStore('offer', it.id);
+  if (!r.ok) return toast('مش قادر أبعت الإشعار: ' + r.error, 'err');
+  toast('إشعار العرض اتبعت', 'ok');
+}
+async function openStore() {
+  const host = $('#modalHost');
+  host.innerHTML = '<div class="modal"><div class="modal-card" style="max-width:760px"><h3>المتجر</h3>'
+    + '<p class="hint">السعر قبل الخصم بيتحفظ على المنتج، والنسبة بتتحسب لوحدها. «العروض» هي المنتجات اللي عليها خصم.</p>'
+    + '<div id="storeNotifyBox" class="hint" style="margin:6px 0 10px"></div>'
+    + '<div style="display:flex;gap:8px;margin:6px 0 10px"><button class="btn btn-sm" id="stAll">الكل</button>'
+    + '<button class="btn btn-sm btn-ghost" id="stOffers">العروض</button></div>'
+    + '<div id="storeRows" style="max-height:50vh;overflow:auto"></div>'
+    + '<div class="hint" id="storeMsg" style="margin-top:8px"></div>'
+    + '<div class="modal-acts"><button class="btn btn-primary" id="storeSave">حفظ</button>'
+    + '<button class="btn" id="storeClose">إغلاق</button></div></div></div>';
+  const close = () => { host.innerHTML = ''; };
+  $('#storeClose').onclick = close;
+  $('.modal', host).onclick = e => { if (e.target.classList.contains('modal')) close(); };
+  state.storeFilter = state.storeFilter || 'all';
+  const paintChips = () => {
+    $('#stAll').className = 'btn btn-sm' + (state.storeFilter === 'all' ? '' : ' btn-ghost');
+    $('#stOffers').className = 'btn btn-sm' + (state.storeFilter === 'offers' ? '' : ' btn-ghost');
+  };
+  $('#stAll').onclick = () => { state.storeFilter = 'all'; paintChips(); renderStoreRows(); };
+  $('#stOffers').onclick = () => { state.storeFilter = 'offers'; paintChips(); renderStoreRows(); };
+  $('#storeSave').onclick = saveStore;
+  paintChips();
+  await Promise.all([loadStore(), loadDeviceNotify()]);
+  const dv = state.devices || {};
+  const nb = $('#storeNotifyBox');
+  if (nb) {
+    nb.innerHTML = dv.err
+      ? ('مش قادر أقرا إعدادات الأجهزة: ' + esc(dv.err))
+      : ('إشعارات المتجر على ' + dv.store + ' من ' + dv.total + ' جهاز · إشعارات العروض على ' + dv.offer + ' من ' + dv.total + ' جهاز · إشعارات المحتوى على ' + dv.content + ' من ' + dv.total + ' جهاز. الإعداد لكل جهاز من جوه التطبيق.');
+  }
+  renderStoreRows();
+}
+/* ================= نقل / نسخ ثم لصق (زي الكمبيوتر) ================= */
+function clip() { return state.clip || null; }
+function clipIds() { const c = clip(); return (c && c.ids) ? c.ids : new Set(); }
+function startClip(it, mode) {
+  const c = clip();
+  const ids = (c && c.mode === mode) ? c.ids : new Set();
+  ids.add(String(it.id));
+  state.clip = { mode: mode, ids: ids };
+  renderMain();
+  toast((mode === 'move' ? 'جاهز للنقل' : 'جاهز للنسخ') + ': ' + ids.size + ' ملف — علّم ملفات تانية لو عايز، وبعدين افتح المكان واضغط «' + (mode === 'move' ? 'نقل' : 'نسخ') + ' إلى هنا»', '');
+}
+function clearClip() { state.clip = null; renderMain(); }
+function clipTargetSc() {
+  const sel = state.sel;
+  if (!sel || !sel.sc) return null;
+  const sc = sel.sc;
+  if (sc.section === 'units' && (!sc.unit || !sc.lesson)) return { bad: 'افتح وحدة ودرس محددين الأول (الملفات بتتخزن جوه خانة الدرس).' };
+  return {
+    level: sc.level, stage: sc.stage || '', track: sc.track || '', subject: sc.subject || '',
+    section: sc.section || '', unit: sc.unit || '', lesson: sc.lesson || '', box: sc.box || '',
+    term: pickTerm(sc)
+  };
+}
+async function applyClip() {
+  const c = clip();
+  if (!c) return;
+  const t = clipTargetSc();
+  if (!t) return toast('افتح المكان اللي عايز تحط فيه الملفات الأول', 'err');
+  if (t.bad) return toast(t.bad, 'err');
+  const list = state.items.filter(x => c.ids.has(String(x.id)));
+  if (!list.length) return toast('مفيش ملفات محددة', 'err');
+  let ok = 0, bad = 0;
+  for (const it of list) {
+    try {
+      if (c.mode === 'move') { await applyMove(it, t); }
+      else { await copyItemTo(it, t); }
+      ok++;
+    } catch (e) { bad++; toast('«' + (it.title || '') + '»: ' + e.message, 'err'); }
+  }
+  state.clip = null;
+  if (ok) toast((c.mode === 'move' ? 'اتنقل ' : 'اتنسخ ') + ok + ' ملف' + (bad ? (' · فشل ' + bad) : ''), bad ? '' : 'ok');
+  clearTreeCache(); renderTree(); renderMain();
+}
+/* نسخ = صف جديد بنفس الملف (نفس الرابط، مفيش رفع تاني) */
+async function copyItemTo(it, t) {
+  const d = Object.assign({}, dOf(it));
+  delete d.track;
+  if (t.track) d.track = t.track;
+  const row = {
+    id: 'c' + Date.now() + '-' + Math.floor(100 + Math.random() * 900),
+    title: it.title || '', level: t.level, stage: t.stage, subject: t.subject, term: t.term || null,
+    file: it.file || '', active: it.active !== false, added: todayStr(), position: 0
+  };
+  if (it.academic_year) row.academic_year = it.academic_year;
+  if (t.section === 'units') {
+    row.unit = t.unit;
+    row.kind = t.box === 'video' ? 'video' : t.box === 'interactive' ? 'interactive' : 'explain';
+    d.box = t.box; d.lesson = t.lesson || '';
+  } else {
+    row.kind = kindOfSection(t.section) || it.kind || 'book';
+    d.box = row.kind;
+    delete d.lesson;
+  }
+  row.data = d;
+  const r = await sb.from('content_items').insert(row).select();
+  if (r.error) throw new Error(r.error.message);
+  const saved = (r.data && r.data[0]) ? r.data[0] : row;
+  state.items.unshift(saved);
+  const v = state.vis[it.id];
+  if (v) { state.vis[saved.id] = { s: Number(v.s), k: v.k || 'item' }; try { await persistVis(); } catch (e) { } }
+}
+function renderClipBar() {
+  let bar = document.getElementById('clipBar');
+  const c = clip();
+  if (!c) { if (bar) bar.remove(); return; }
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'clipBar';
+    bar.style.cssText = 'position:fixed;bottom:0;inset-inline:0;z-index:70;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;'
+      + 'padding:10px 14px;background:#fffdf9;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(58,43,28,.08)';
+    document.body.appendChild(bar);
+  }
+  const t = clipTargetSc();
+  const where = (state.sel && state.sel.path) ? state.sel.path.join(' › ') : 'مفيش مكان مفتوح';
+  bar.innerHTML = '<b>' + (c.mode === 'move' ? 'نقل' : 'نسخ') + ' ' + c.ids.size + ' ملف</b>'
+    + '<span class="hint">إلى: ' + esc(where) + '</span>';
+  const go = document.createElement('button');
+  go.className = 'btn btn-primary btn-sm';
+  go.textContent = (c.mode === 'move' ? 'نقل إلى هنا' : 'نسخ إلى هنا');
+  const ready = !!(t && !t.bad && state.sel && state.sel.sc && state.sel.sc.section);
+  if (!ready) { go.disabled = true; go.style.opacity = '.45'; go.style.cursor = 'not-allowed'; }
+  go.onclick = () => { if (ready) applyClip(); };
+  bar.appendChild(go);
+  const cancel = document.createElement('button');
+  cancel.className = 'btn btn-ghost btn-sm'; cancel.textContent = 'إلغاء';
+  cancel.onclick = () => clearClip();
+  bar.appendChild(cancel);
+}
+function itemSel() { const c = clip(); return (c && c.ids) ? c.ids : new Set(); }
+function isItemSel(it) { return itemSel().has(String(it.id)); }
+function toggleItemSel(it, on) {
+  const sel = itemSel();
+  if (on) sel.add(String(it.id)); else sel.delete(String(it.id));
+  renderMain();
+}
+function clearItemSel() { itemSel().clear(); renderMain(); }
+function selItemsByIds() {
+  const ids = itemSel();
+  return state.items.filter(x => ids.has(String(x.id)));
+}
+function moveSubjectsFor(level, stage, track) {
+  if (level === 'university') return [];
+  const base = (serverSubjectList(level, stage, track) || fixedSubjects(level, stage, track) || []).slice();
+  state.items.forEach(it => {
+    if (String(it.level || '') !== String(level)) return;
+    if (String(it.stage || '') !== String(stage)) return;
+    const sb = String(it.subject || '').trim();
+    if (sb && base.indexOf(sb) < 0) base.push(sb);
+  });
+  return base;
+}
+function moveDialog(items) {
+  const first = items[0] || {};
+  const d0 = dOf(first);
+  const cur = {
+    level: String(first.level || 'secondary'),
+    stage: String(first.stage || ''),
+    track: String(d0.track || ''),
+    subject: String(first.subject || ''),
+    section: String(first.unit ? 'units' : (Object.keys(SECTION_KIND).filter(k => SECTION_KIND[k] === String(first.kind || ''))[0] || 'books')),
+    unit: String(first.unit || ''),
+    lesson: String(d0.lesson || ''),
+    box: String(d0.box || 'explain'),
+    term: String(first.term || '')
+  };
+  return new Promise(resolve => {
+    const host = $('#modalHost');
+    const levels = (state.tree.levels || []).filter(l => l.id !== 'university');
+    host.innerHTML = '<div class="modal"><div class="modal-card" style="max-width:560px"><h3>' + (items.length > 1 ? ('نقل ' + items.length + ' ملف') : 'نقل / تعديل مكان الملف') + '</h3>'
+      + '<p class="hint">اختار المكان الجديد. الملف بيتنقل بنفس بياناته (الاسم والسنة والغلاف) — مفيش نسخ ولا تكرار.</p>'
+      + '<div class="field"><label>المرحلة</label><select id="mvLevel">' + levels.map(l => '<option value="' + esc(l.id) + '"' + (l.id === cur.level ? ' selected' : '') + '>' + esc(l.short || l.name) + '</option>').join('') + '</select></div>'
+      + '<div class="field"><label>الصف</label><select id="mvStage"></select></div>'
+      + '<div class="field" id="mvTrackWrap" hidden><label>الشعبة</label><select id="mvTrack"></select></div>'
+      + '<div class="field"><label>المادة</label><select id="mvSubject"></select></div>'
+      + '<div class="field"><label>الخانة</label><select id="mvSection">' + SUBJECT_BOXES.map(b => '<option value="' + esc(b.id) + '"' + (b.id === cur.section ? ' selected' : '') + '>' + esc(b.name) + '</option>').join('') + '</select></div>'
+      + '<div class="field" id="mvUnitWrap" hidden><label>الوحدة</label><input id="mvUnit" value="' + esc(cur.unit) + '" placeholder="مثال: الوحدة الأولى"></div>'
+      + '<div class="field" id="mvLessonWrap" hidden><label>الدرس</label><input id="mvLesson" value="' + esc(cur.lesson) + '" placeholder="مثال: الدرس الأول"></div>'
+      + '<div class="field" id="mvBoxWrap" hidden><label>نوع المحتوى</label><select id="mvBox">' + LESSON_BOXES.map(b => '<option value="' + esc(b.id) + '"' + (b.id === cur.box ? ' selected' : '') + '>' + esc(b.name) + '</option>').join('') + '</select></div>'
+      + '<div class="field"><label>الترم</label><select id="mvTerm">'
+      + [['', 'من غير ترم'], ['الأول', 'الترم الأول'], ['الثاني', 'الترم التاني'], [TERM_BOTH, 'الترمين']].map(p => '<option value="' + esc(p[0]) + '"' + (p[0] === cur.term ? ' selected' : '') + '>' + esc(p[1]) + '</option>').join('')
+      + '</select></div>'
+      + '<div class="hint" id="mvMsg"></div>'
+      + '<div class="modal-acts"><button class="btn btn-primary" id="mvOk">انقل</button><button class="btn" id="mvNo">إلغاء</button></div></div></div>';
+    const lvEl = $('#mvLevel'), stEl = $('#mvStage'), trWrap = $('#mvTrackWrap'), trEl = $('#mvTrack'),
+      sbEl = $('#mvSubject'), scEl = $('#mvSection'), unWrap = $('#mvUnitWrap'), unEl = $('#mvUnit'),
+      lsWrap = $('#mvLessonWrap'), lsEl = $('#mvLesson'), bxWrap = $('#mvBoxWrap'), bxEl = $('#mvBox');
+    const isThird = () => lvEl.value === 'secondary' && stEl.value === 'الثالث';
+    const fillStages = () => {
+      const lv = levelOf(lvEl.value) || { stages: [] };
+      stEl.innerHTML = (lv.stages || []).map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join('');
+      if ((lv.stages || []).indexOf(cur.stage) >= 0 && lvEl.value === cur.level) stEl.value = cur.stage;
+      fillTracks();
+    };
+    const fillTracks = () => {
+      trWrap.hidden = !isThird();
+      if (!isThird()) { trEl.innerHTML = ''; fillSubjects(); return; }
+      trEl.innerHTML = TRACKS.map(t => '<option value="' + esc(t) + '">شعبة ' + esc(t) + '</option>').join('');
+      if (cur.track && TRACKS.indexOf(cur.track) >= 0) trEl.value = cur.track;
+      fillSubjects();
+    };
+    const fillSubjects = () => {
+      const list = moveSubjectsFor(lvEl.value, stEl.value, isThird() ? trEl.value : '');
+      sbEl.innerHTML = list.length
+        ? list.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join('')
+        : '<option value="">— مفيش مواد —</option>';
+      if (list.indexOf(cur.subject) >= 0) sbEl.value = cur.subject;
+    };
+    const syncSection = () => {
+      const units = scEl.value === 'units';
+      unWrap.hidden = !units; lsWrap.hidden = !units; bxWrap.hidden = !units;
+    };
+    lvEl.onchange = fillStages;
+    stEl.onchange = fillTracks;
+    trEl.onchange = fillSubjects;
+    scEl.onchange = syncSection;
+    fillStages(); syncSection();
+    const done = v => { host.innerHTML = ''; resolve(v); };
+    $('#mvNo').onclick = () => done(null);
+    $('.modal', host).onclick = e => { if (e.target.classList.contains('modal')) done(null); };
+    $('#mvOk').onclick = () => {
+      const msg = $('#mvMsg');
+      const units = scEl.value === 'units';
+      if (!stEl.value) { msg.textContent = 'اختار الصف'; return; }
+      if (!sbEl.value) { msg.textContent = 'اختار المادة'; return; }
+      if (units && !unEl.value.trim()) { msg.textContent = 'اكتب اسم الوحدة'; return; }
+      if (units && !lsEl.value.trim()) { msg.textContent = 'اكتب اسم الدرس'; return; }
+      done({
+        level: lvEl.value, stage: stEl.value, track: isThird() ? trEl.value : '',
+        subject: sbEl.value, section: scEl.value,
+        unit: units ? unEl.value.trim() : '', lesson: units ? lsEl.value.trim() : '',
+        box: units ? bxEl.value : '', term: $('#mvTerm').value
+      });
+    };
+  });
+}
+async function applyMove(it, t) {
+  const patch = { level: t.level, stage: t.stage, subject: t.subject, term: t.term || null };
+  const d = Object.assign({}, dOf(it));
+  delete d.track;
+  if (t.track) d.track = t.track;
+  if (t.section === 'units') {
+    patch.unit = t.unit;
+    patch.kind = t.box === 'video' ? 'video' : t.box === 'interactive' ? 'interactive' : 'explain';
+    d.box = t.box;
+    d.lesson = t.lesson || '';
+  } else {
+    patch.unit = null;
+    patch.kind = kindOfSection(t.section) || it.kind || 'book';
+    d.box = patch.kind;
+    delete d.lesson;
+  }
+  patch.data = d;
+  const r = await sb.from('content_items').update(patch).eq('id', it.id);
+  if (r.error) throw new Error(r.error.message);
+  Object.assign(it, patch);
+  it.data = d;
+}
+async function moveItems(items) {
+  if (!items || !items.length) return;
+  const t = await moveDialog(items);
+  if (!t) return;
+  let ok = 0, bad = 0;
+  for (const it of items) {
+    try { await applyMove(it, t); ok++; } catch (e) { bad++; toast('«' + (it.title || '') + '»: ' + e.message, 'err'); }
+  }
+  if (ok) toast('اتنقل ' + ok + ' ملف' + (bad ? (' · فشل ' + bad) : ''), bad ? '' : 'ok');
+  clearTreeCache(); renderTree(); renderMain();
+}
+function moveSelected() { const list = selItemsByIds(); if (!list.length) return toast('مفيش ملفات محددة', 'err'); moveItems(list); }
+async function moveItemPos(it, dir) {
+  const list = selItems();
+  const i = list.map(x => String(x.id)).indexOf(String(it.id));
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  const order = list.slice();
+  const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+  let pos = 0, changed = 0;
+  for (const row of order) {
+    pos += 10;
+    if (Number(row.position || 0) === pos) continue;
+    const r = await sb.from('content_items').update({ position: pos }).eq('id', row.id);
+    if (r.error) return toast('مش قادر يحفظ الترتيب: ' + r.error.message, 'err');
+    row.position = pos; changed++;
+  }
+  toast(changed ? 'اتغيّر الترتيب' : 'مفيش تغيير', changed ? 'ok' : '');
+  renderMain();
+}
+/* ================= عمليات على العناصر ================= */
+/* نسخة الشعبة (copy-on-write): بتتعمل أول مرة تتعدّل أو تتشال من جوه شعبة */
+async function forkForTrack(base, track) {
+  const d = dOf(base);
+  const row = {
+    id: 'c' + Date.now() + '-' + Math.floor(100 + Math.random() * 900),
+    title: base.title || '', level: base.level || '', stage: base.stage || '', subject: base.subject || '',
+    kind: base.kind || '', term: base.term || '', file: base.file || '', active: base.active !== false,
+    added: base.added || todayStr(), position: Number(base.position || 0),
+    data: Object.assign({}, d, { shared: String(d.shared), shared_of: String(base.id), track: String(track) })
+  };
+  if (base.academic_year) row.academic_year = base.academic_year;
+  if (base.year) row.year = base.year;
+  if (base.unit) row.unit = base.unit;
+  const r = await sb.from('content_items').insert(row).select();
+  if (r.error) throw new Error(r.error.message);
+  const saved = (r.data && r.data[0]) ? r.data[0] : row;
+  state.items.unshift(saved);
+  // نفس حالة الظهور بتتنسخ للفرع عشان الملف ما يتغيّرش شكله
+  const v = state.vis[base.id];
+  if (v) {
+    state.vis[saved.id] = { s: Number(v.s), k: v.k || 'item' };
+    try { await persistVis(); } catch (e) { }
+  }
+  clearTreeCache();
+  return saved;
+}
+/* لو الصف مشترك وأحنا جوه شعبة: بنشتغل على فرع الشعبة، والأصل زي ما هو */
+async function forTrackEdit(it) {
+  if (!isSharedBase(it) || !inTrackView()) return it;
+  const tr = String(state.sel.sc.track);
+  const ex = forkOf(it.id, tr);
+  if (ex) return ex;
+  const f = await forkForTrack(it, tr);
+  toast('التعديل ده لـ«' + tr + '» بس — باقي الشعب زي ما هي', '');
+  return f;
+}
+/* حذف الصف والملف نهائيًا — من غير أي تأكيد (التأكيد بيتعمل قبله) */
+async function deleteRowHard(it) {
+  const file = String(it.file || '');
+  const marker = '/object/public/' + BUCKET + '/';
+  let fileNote = '';
+  if (file.indexOf(marker) >= 0) {
+    const key = decodeURIComponent(file.substring(file.indexOf(marker) + marker.length));
+    const rm = await sb.storage.from(BUCKET).remove([key]);
+    if (rm.error) fileNote = 'الملف ما اتمسحش من التخزين: ' + rm.error.message;
+    else if (!rm.data || !rm.data.length) fileNote = 'السطر اتحذف، بس الملف نفسه لسه في التخزين (bucket media محتاج policy قراءة للموظفين عشان الحذف يشتغل).';
+  }
+  const r = await sb.from('content_items').delete().eq('id', it.id);
+  if (r.error) throw new Error(r.error.message);
+  state.items = state.items.filter(x => x.id !== it.id);
+  return fileNote;
+}
+async function restoreSharedFork(it) {
+  const tr = String(dOf(it).track || '');
+  const ok = await confirmDialog({
+    title: 'رجّع الأصل',
+    body: 'هتتشال نسخة «' + tr + '» ويرجع الملف المشترك زي ما هو في الشعبة دي.',
+    ok: 'رجّع الأصل'
+  });
+  if (!ok) return;
+  const r = await sb.from('content_items').delete().eq('id', it.id);
+  if (r.error) return toast('مش قادر يرجّع: ' + r.error.message, 'err');
+  state.items = state.items.filter(x => x.id !== it.id);
+  toast('رجع الأصل لـ«' + tr + '»', 'ok'); clearTreeCache(); renderMain(); renderTree();
+}
+async function renameItem(it) {
+  const v = await promptDialog({ title: 'إعادة تسمية', label: 'الاسم اللي هيظهر في التطبيق', value: it.title || '' });
+  if (!v || v === it.title) return;
+  try { it = await forTrackEdit(it); } catch (e) { return toast('مش قادر يعمل نسخة للشعبة: ' + e.message, 'err'); }
+  const r = await sb.from('content_items').update({ title: v }).eq('id', it.id);
+  if (r.error) return toast('مش قادر يعدّل: ' + r.error.message, 'err');
+  it.title = v; toast('اتغيّر الاسم', 'ok'); renderMain(); renderTree();
+}
+async function setActive(it, on) {
+  const r = await sb.from('content_items').update({ active: on }).eq('id', it.id);
+  if (r.error) return toast('مش قادر: ' + r.error.message, 'err');
+  it.active = on; toast(on ? 'رجع يظهر في التطبيق' : 'اتشال من التطبيق (لسه محفوظ)', 'ok'); renderMain(); renderTree();
+}
+async function deleteItem(it) {
+  const shBase = isSharedBase(it);
+  const tr = inTrackView() ? String(state.sel.sc.track) : '';
+  if (sharedOfOf(it) && tr) { return restoreSharedFork(it); }
+  if (shBase && tr) {
+    const ok = await confirmDialog({
+      title: 'شيله من شعبة واحدة',
+      body: '«' + (it.title || '') + '» هيتشال من «' + tr + '» بس، وهيفضل ظاهر في باقي الشعب. الملف نفسه مش هيتمسح.',
+      ok: 'شيله من ' + tr
+    });
+    if (!ok) return;
+    let f = forkOf(it.id, tr);
+    try {
+      if (!f) f = await forkForTrack(it, tr);
+      const r = await sb.from('content_items').update({ active: false }).eq('id', f.id);
+      if (r.error) return toast('مش قادر يشيله: ' + r.error.message, 'err');
+      f.active = false;
+    } catch (e) { return toast('مش قادر يشيله: ' + e.message, 'err'); }
+    toast('اتشال من «' + tr + '» بس', 'ok'); clearTreeCache(); renderMain(); renderTree();
+    return;
+  }
+  if (shBase && !tr) {
+    const fk = forksOf(it.id);
+    const ok = await confirmDialog({
+      title: 'حذف من المشترك',
+      body: 'هيتحذف «' + (it.title || '') + '» من كل الشعب (' + ((sharedGroupOf(sharedIdOf(it)) || {}).tracks || []).join('، ') + ').'
+        + (fk.length ? ' وفيه ' + fk.length + ' نسخة فرعية هتتشال معاه.' : '') + ' مفيش رجعة.',
+      ok: 'احذف من كل الشعب', danger: true
+    });
+    if (!ok) return;
+    for (const f of fk) {
+      const d = await sb.from('content_items').delete().eq('id', f.id);
+      if (!d.error) state.items = state.items.filter(x => x.id !== f.id);
+    }
+    try {
+      const note = await deleteRowHard(it);
+      toast(note || 'اتحذف من كل الشعب', note ? 'err' : 'ok');
+    } catch (e) { return toast('مش قادر يحذف: ' + e.message, 'err'); }
+    clearTreeCache(); renderMain(); renderTree();
+    return;
+  }
+  const ok = await confirmDialog({
+    title: 'حذف نهائي',
+    body: 'هيتحذف «' + (it.title || '') + '» من السيرفر ومعاه الملف. مفيش رجعة. لو عايز تخفيه بس، استخدم «إخفاء».',
+    ok: 'احذف نهائي', danger: true
+  });
+  if (!ok) return;
+  const file = String(it.file || '');
+  const marker = '/object/public/' + BUCKET + '/';
+  let fileNote = '';
+  if (file.indexOf(marker) >= 0) {
+    const key = decodeURIComponent(file.substring(file.indexOf(marker) + marker.length));
+    const rm = await sb.storage.from(BUCKET).remove([key]);
+    if (rm.error) fileNote = 'الملف ما اتمسحش من التخزين: ' + rm.error.message;
+    else if (!rm.data || !rm.data.length) fileNote = 'السطر اتحذف، بس الملف نفسه لسه في التخزين (bucket media محتاج policy قراءة للموظفين عشان الحذف يشتغل).';
+  }
+  const r = await sb.from('content_items').delete().eq('id', it.id);
+  if (r.error) return toast('مش قادر يحذف: ' + r.error.message, 'err');
+  state.items = state.items.filter(x => x.id !== it.id);
+  toast(fileNote || 'اتحذف', fileNote ? 'err' : 'ok'); clearTreeCache(); renderMain(); renderTree();
+}
+/* كل «+» في الشجرة: نصها + اللي بتعمله فعلًا. مفيش زرار بيقول حاجة ويعمل حاجة تانية. */
+function plusFor(node) {
+  if (node.type === 'sharedroot' || node.type === 'shared') return null;
+  if (node.type === 'level' || node.type === 'stage') return { title: 'إضافة صف', run: () => addStage(node.sc.level) };
+  if (node.type === 'term' || node.type === 'track') return { title: 'إضافة مادة', run: () => addSubject(node.sc) };
+  if (node.type === 'subject') return { title: 'إضافة خانة', run: () => addFlow(node) };
+  if (node.type === 'box') return { title: 'إضافة خانة', run: () => addFlow(node) };
+  if (node.type === 'unit') return { title: 'إضافة درس', run: () => addLesson(node.sc) };
+  if (node.type === 'lesson') return { title: 'إضافة خانة', run: () => addFlow(node) };
+  if (node.type === 'section') return { title: 'إضافة ملف', run: () => addFlow(node) };
+  return null;
+}
+
+/* لما تدوس «+» على مستوى مش خانة: بنسأل الخانة اللي الملف هيروح فيها بدل ما نخمّن */
+function addChooser(node) {
+  return new Promise(resolve => {
+    const kids = childrenOf(node).filter(k => ['box', 'section', 'unit', 'lesson', 'subject'].indexOf(k.type) >= 0);
+    if (!kids.length) { toast('مفيش خانة تحت «' + (node.label || '') + '» تضيف فيها', 'err'); return resolve(null); }
+    const isTarget = kids.some(k => k.type === 'box' || k.type === 'section');
+    const list = isTarget ? kids.filter(k => k.type === 'box' || k.type === 'section') : kids;
+    const host = $('#modalHost');
+    host.innerHTML = '<div class="modal"><div class="modal-card">'
+      + '<h3>إضافة ملف</h3>'
+      + '<p>«' + esc(node.label || '') + '» — اختار ' + (isTarget ? 'الخانة' : 'اللي تحتها') + ' اللي الملف هيروح فيها.</p>'
+      + '<div class="add-list" id="addList"></div>'
+      + '<div class="modal-acts"><button class="btn" id="addNo">إلغاء</button></div></div></div>';
+    const box = $('#addList');
+    const close = v => { host.innerHTML = ''; resolve(v); };
+    list.forEach(k => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn btn-sm add-item';
+      b.innerHTML = '<span>' + esc(k.label) + '</span><span class="add-cnt">' + countOf(k) + '</span>';
+      b.onclick = () => close(k);
+      box.appendChild(b);
+    });
+    $('#addNo').onclick = () => close(null);
+    $('.modal', host).onclick = e => { if (e.target.classList.contains('modal')) close(null); };
+  });
+}
+async function addFlow(node) {
+  // الخانة اللي بتستقبل ملفات على طول = section. أما «الوحدات والدروس» فجواها وحدات ودروس، فبنسأل الأول.
+  if (node.type === 'section') { selectNode(node); setTimeout(() => pickFiles(), 30); return; }
+  const target = await addChooser(node);
+  if (!target) return;
+  await addFlow(target);
+}
+function filePicker() {
+  let inp = document.getElementById('filePick');
+  if (!inp) {
+    inp = document.createElement('input');
+    inp.type = 'file'; inp.id = 'filePick'; inp.multiple = true;
+    inp.style.position = 'fixed'; inp.style.left = '-9999px'; inp.style.top = '0';
+    inp.style.width = '1px'; inp.style.height = '1px'; inp.style.opacity = '0';
+    inp.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(inp);
+  }
+  return inp;
+}
+function pickFiles(onPicked) {
+  const inp = filePicker();
+  inp.value = '';
+  inp.onchange = () => {
+    const files = Array.from(inp.files || []);
+    if (onPicked) onPicked(files); else uploadFiles(files);
+  };
+  inp.click();
+}
+
+async function setItemTerm(it) {
+  const cur = String(it.term == null ? '' : it.term).trim();
+  const choice = await new Promise(resolve => {
+    const host = $('#modalHost');
+    host.innerHTML = '<div class="modal"><div class="modal-card">'
+      + '<h3>ترم الملف</h3>'
+      + '<p>«' + esc(it.title || 'بدون اسم') + '» — الترم دلوقتي: ' + esc(termLabel(cur)) + '</p>'
+      + '<div class="term-pick" id="tpBox" style="margin:4px 0 2px"></div>'
+      + '<div class="modal-acts"><button class="btn" id="tpNo">إلغاء</button></div></div></div>';
+    const box = $('#tpBox');
+    [['الأول', 'الترم الأول'], ['الثاني', 'الترم التاني'], [TERM_BOTH, 'الترمين — يظهر في الاتنين']].forEach(pair => {
+      const b = document.createElement('button');
+      b.className = 'btn btn-sm' + (cur === pair[0] ? ' btn-primary' : '');
+      b.textContent = pair[1];
+      b.onclick = () => { host.innerHTML = ''; resolve(pair[0]); };
+      box.appendChild(b);
+    });
+    $('#tpNo').onclick = () => { host.innerHTML = ''; resolve(null); };
+    $('.modal', host).onclick = e => { if (e.target.classList.contains('modal')) { host.innerHTML = ''; resolve(null); } };
+  });
+  if (!choice || choice === cur) return;
+  const lbl = choice === TERM_BOTH ? 'الترمين (الترم الأول والتاني مع بعض)' : (choice === 'الأول' ? 'الترم الأول' : 'الترم التاني');
+  const ok = await confirmDialog({
+    title: 'تأكيد تغيير الترم',
+    body: 'الملف هيبقى في ' + lbl + ' في التطبيق. العناصر اللي في الترمين بتظهر للطالب في الترمين مع بعض.',
+    ok: 'غيّر الترم'
+  });
+  if (!ok) return;
+  try { it = await forTrackEdit(it); } catch (e) { return toast('مش قادر يعمل نسخة للشعبة: ' + e.message, 'err'); }
+  const r = await sb.from('content_items').update({ term: choice }).eq('id', it.id);
+  if (r.error) return toast('مش قادر أغيّر الترم: ' + r.error.message, 'err');
+  it.term = choice;
+  toast('اتغيّر الترم', 'ok');
+  renderMain(); renderTree();
+}
+
+/* ================= الرفع بالسحب ================= */
+function todayStr() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function addUploadRow(file) {
+  const host = $('#uploads');
+  const el = document.createElement('div');
+  el.className = 'up';
+  el.innerHTML = '<span class="nm" title="' + esc(file.name) + '">' + esc(file.name) + ' · ' + esc(fmtSize(file.size)) + '</span>'
+    + '<span class="bar"><i></i></span><span class="st">بيتحمّل…</span>';
+  host.prepend(el);
+  const bar = $('i', el), st = $('.st', el);
+  return {
+    setProgress(p) { bar.style.width = Math.max(2, p) + '%'; if (p >= 100) st.textContent = 'بيتحفظ…'; },
+    ok() { el.classList.add('ok'); bar.style.width = '100%'; st.textContent = 'تم'; setTimeout(() => el.remove(), 4000); },
+    fail(msg) { el.classList.add('bad'); st.textContent = 'فشل'; el.title = msg; toast(msg, 'err'); }
+  };
+}
+/* ================= أغلفة الكتب (أول صفحة PDF) ================= */
+/* pdf.js بيتحمّل من CDN أول مرة بس، ومش بيوقف فتح اللوحة ولا الرفع. */
+const PDFJS_VER = '3.11.174';
+let pdfjsWait = null;
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (pdfjsWait) return pdfjsWait;
+  pdfjsWait = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_VER + '/build/pdf.min.js';
+    s.onload = () => {
+      try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_VER + '/build/pdf.worker.min.js'; } catch (_) {}
+      res(window.pdfjsLib);
+    };
+    s.onerror = () => { pdfjsWait = null; rej(new Error('مكتبة قراءة PDF ما اتحمّلتش (النت؟)')); };
+    document.head.appendChild(s);
+  });
+  return pdfjsWait;
+}
+const COVER_W = 600;
+async function makeCoverBlob(fileOrBlob) {
+  const lib = await loadPdfJs();
+  const buf = await fileOrBlob.arrayBuffer();
+  const doc = await lib.getDocument({
+    data: new Uint8Array(buf),
+    // خطوط PDF القياسية من نفس الـCDN — من غيرها الـPDF النصّي ممكن يستنى خط مش موجود
+    standardFontDataUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_VER + '/standard_fonts/'
+  }).promise;
+  try {
+    const page = await doc.getPage(1);
+    const v0 = page.getViewport({ scale: 1 });
+    const scale = Math.max(0.2, Math.min(2, COVER_W / (v0.width || COVER_W)));
+    const vp = page.getViewport({ scale: scale });
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(vp.width)); cv.height = Math.max(1, Math.round(vp.height));
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.8));
+    if (!blob) throw new Error('مقدرتش أحوّل الصفحة لصورة');
+    return blob;
+  } finally { try { doc.destroy(); } catch (_) {} }
+}
+async function uploadCover(id, blob) {
+  const key = 'covers/' + id + '.jpg';
+  const token = state.session ? state.session.access_token : SUPABASE_KEY;
+  const r = await fetch(SUPABASE_URL + '/storage/v1/object/' + BUCKET + '/' + key, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'image/jpeg', 'cache-control': 'max-age=31536000' },
+    body: blob
+  });
+  if (!r.ok) {
+    const txt = String(await r.text().catch(() => ''));
+    if (!/exist|duplicate|already/i.test(txt)) throw new Error('رفع الغلاف فشل (' + r.status + ')');
+  }
+  return SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + key;
+}
+function isPdfFile(f) { return /pdf/i.test(String(f && f.type || '')) || /\.pdf$/i.test(String(f && f.name || '')); }
+function isPdfItem(it) { return /\.pdf($|\?)/i.test(String(it && it.file || '')); }
+/* ===== الغلاف: الرفع لوحده مش كفاية — لازم data.cover + data.coverW يتكتبوا ويتأكدوا ===== */
+/* طابور أغلفة اترفعت على التخزين وصفّها ما اتكتبش — بيتعاد كل مرة اللوحة تفتح */
+const COVER_PENDING_KEY = 'alawael_pending_covers';
+function pendingCovers() {
+  try { const v = JSON.parse(safeStorage.getItem(COVER_PENDING_KEY) || '{}'); return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; } catch (e) { return {}; }
+}
+function setPendingCover(id, url) {
+  const p = pendingCovers();
+  if (url) p[id] = String(url); else delete p[id];
+  try { safeStorage.setItem(COVER_PENDING_KEY, JSON.stringify(p)); } catch (e) {}
+}
+/* بيكتب cover + coverW على الصف، ويتأكد إن السيرفر حفظهم فعلًا (قراءة راجعة) */
+async function writeCoverFields(id, url) {
+  const cur = await sb.from('content_items').select('data').eq('id', id).limit(1);
+  if (cur.error) throw new Error('مش قادر أقرا الصف: ' + cur.error.message);
+  const base = (cur.data && cur.data[0] && cur.data[0].data && typeof cur.data[0].data === 'object') ? cur.data[0].data : {};
+  const data = Object.assign({}, base, { cover: String(url), coverW: COVER_W });
+  const r = await sb.from('content_items').update({ data: data }).eq('id', id).select('id,data');
+  if (r.error) throw new Error('كتابة الغلاف في الصف فشلت: ' + r.error.message);
+  if (!r.data || !r.data.length) throw new Error('السيرفر ما أكّدش كتابة الغلاف في الصف');
+  // قراءة راجعة مستقلة — مش بنثق في رد التحديث لوحده
+  const chk = await sb.from('content_items').select('data').eq('id', id).limit(1);
+  if (chk.error) throw new Error('مش قادر أتأكد من الغلاف: ' + chk.error.message);
+  const got = (chk.data && chk.data[0] && chk.data[0].data && typeof chk.data[0].data === 'object') ? chk.data[0].data : {};
+  if (String(got.cover || '') !== String(url) || Number(got.coverW) !== Number(COVER_W)) {
+    throw new Error('الغلاف مش متسجل في الصف بعد الكتابة');
+  }
+  return got;
+}
+function applyCoverLocally(id, data) {
+  const live = state.items.find(x => x.id === id);
+  if (live) live.data = data;
+  if (state.sel) renderMain();
+}
+/* بيولّد الغلاف بعد ما الصف يتكتب — أي فشل هنا مش بيفشّل الرفع */
+async function genCoverFor(it, blobOrFile, quiet) {
+  try {
+    // ملفات PDF الكبيرة بتاخد وقت في التحويل — ٣٠ ثانية كانت بتقطع الغلاف
+    const blob = await Promise.race([
+      makeCoverBlob(blobOrFile),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('توليد الغلاف خد وقت أطول من اللازم')), 120000))
+    ]);
+    const url = await uploadCover(it.id, blob);
+    setPendingCover(it.id, url);   // لو الكتابة فشلت، الغلاف محفوظ في الطابور للتصحيح
+    const data = await writeCoverFields(it.id, url);
+    setPendingCover(it.id, null);
+    it.data = data;
+    applyCoverLocally(it.id, data);
+    if (!quiet) toast('غلاف «' + String(it.title || '') + '» اتجهّز', 'ok');
+    return true;
+  } catch (e) {
+    const msg = (e && e.message ? e.message : String(e));
+    toast('غلاف «' + String(it.title || '') + '» ما اتسجلش: ' + msg + ' — هيتعاد لوحده لما اللوحة تفتح', 'err');
+    return false;
+  }
+}
+/* بيعيد كتابة أي غلاف اترفع وصفّه ما اتكتبش */
+async function flushPendingCovers(quiet) {
+  const p = pendingCovers();
+  const ids = Object.keys(p);
+  if (!ids.length) return 0;
+  let ok = 0;
+  for (const id of ids) {
+    try {
+      const data = await writeCoverFields(id, p[id]);
+      setPendingCover(id, null);
+      applyCoverLocally(id, data);
+      ok++;
+    } catch (e) {
+      if (!quiet) toast('غلاف ' + id + ' لسه مش متسجل: ' + (e && e.message ? e.message : e), 'err');
+    }
+  }
+  if (ok && !quiet) toast('اتسجل ' + ok + ' غلاف كان ناقص', 'ok');
+  return ok;
+}
+/* تدوير الأغلفة الناقصة للملفات الموجودة */
+async function backfillCovers() {
+  const need = state.items.filter(it => isPdfItem(it) && !String(dOf(it).cover || it.cover || ''));
+  if (!need.length) return toast('كل الملفات اللي عليها غلاف جاهزة — مفيش ناقص', 'ok');
+  const ok = await confirmDialog({
+    title: 'توليد الأغلفة الناقصة',
+    ok: 'ابدأ',
+    body: 'هيتولّد غلاف لـ ' + need.length + ' ملف من أول صفحة كل PDF، ويتحفظ في التخزين ويتكتب في الصف. الرفع مش هيتأثر، والشغل بيكمّل في الخلفية.'
+  });
+  if (!ok) return;
+  let done = 0, bad = 0;
+  for (const it of need) {
+    try {
+      const resp = await fetch(String(it.file));
+      if (!resp.ok) throw new Error('تحميل الملف فشل (' + resp.status + ')');
+      const blob = await resp.blob();
+      const good = await genCoverFor(it, blob, true);
+      if (good) done++; else bad++;
+    } catch (e) { bad++; toast('«' + String(it.title || '') + '»: ' + (e && e.message ? e.message : e), 'err'); }
+  }
+  toast('الأغلفة: ' + done + ' تمام' + (bad ? ' · ' + bad + ' فشل' : ''), bad ? '' : 'ok');
+}
+function buildRow(file, sc, url, id) {
+  const title = file.name.replace(/\.[^.]+$/, '').trim() || file.name;
+  let kind, data = { size: file.size, mime: file.type || '', via: 'panel' };
+  if (sc.section === 'units') {
+    const box = sc.box || 'explain';
+    kind = box === 'video' ? 'video' : box === 'interactive' ? 'interactive' : 'explain';
+    data.box = box;
+    data.lesson = sc.lesson || '';
+    if (sc.lesson) data.lessonName = title;
+  } else {
+    kind = ({ books: 'book', memo: 'memo', review: 'review', exam: 'exam', online: 'online', gov: 'gov' })[sc.section] || 'book';
+  }
+  const row = {
+    // ١٥/١٢ — قرار مستر أحمد: خانة الملف تتكتب وقت الرفع عشان الصفوف تبقى كاملة.
+    // جدول content_items مافيهوش عمود box خالص (اتأكدت من السيرفر: 42703)، فالخانة بتتخزن في data.box —
+    // وده المكان اللي التطبيق بيقرا منه أصلًا. خانات المادة: data.box = kind. الدروس: data.box = الخانة نفسها.
+    id: id, title: title, level: sc.level || '',
+    stage: sc.level === 'university' ? (sc.faculty || '') : (sc.stage || ''),
+    subject: sc.subject || '', kind: kind, term: pickTerm(sc),
+    file: url, active: true, added: todayStr(), position: 0, data: data
+  };
+  if (sc.section === 'units') row.unit = sc.unit || '';
+  else data.box = kind;
+  if (state.year) row.academic_year = state.year;
+  if (sc.year) row.year = String(sc.year);
+  if (sc.track) row.data.track = sc.track;
+  if (sc.shared) row.data.shared = String(sc.shared);
+  return row;
+}
+function uploadOne(file, sc) {
+  return new Promise(resolve => {
+    const ui = addUploadRow(file);
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    const id = 'c' + Date.now() + '-' + Math.floor(100 + Math.random() * 900);
+    const key = id + (ext ? '.' + ext : '');
+    const token = state.session ? state.session.access_token : SUPABASE_KEY;
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', SUPABASE_URL + '/storage/v1/object/' + BUCKET + '/' + key);
+    xhr.setRequestHeader('apikey', SUPABASE_KEY);
+    xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+    // مفيش x-upsert: الأسماء فريدة، والـupsert محتاج SELECT policy على storage.objects مش موجودة
+    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+    xhr.upload.onprogress = e => { if (e.lengthComputable) ui.setProgress(Math.round(e.loaded / e.total * 100)); };
+    xhr.onload = async () => {
+      if (xhr.status < 200 || xhr.status >= 300) { ui.fail('فشل الرفع (' + xhr.status + ') ' + String(xhr.responseText || '').slice(0, 120)); return resolve(false); }
+      const url = SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + key;
+      const row = buildRow(file, sc, url, id);
+      const r = await sb.from('content_items').insert(row).select();
+      if (r.error) { ui.fail('الملف اترفع بس السطر ما اتكتبش: ' + r.error.message); return resolve(false); }
+      // الصف اللي بيتعرض هو اللي السيرفر حفظه فعلًا — لو الإدراج ما رجّعش الصف، بنقراه
+      let saved = (r.data && r.data[0]) ? r.data[0] : null;
+      if (!saved) {
+        const q = await sb.from('content_items').select('*').eq('id', id).limit(1);
+        saved = (q.data && q.data[0]) ? q.data[0] : row;
+      }
+      ui.ok(); state.items.unshift(saved);
+      // بنستنى كتابة الغلاف قبل ما نقول خلص — الصف اتكتب خلاص، والانتظار بيمنع إن الصفحة تتقفل
+      // قبل ما data.cover + data.coverW يوصلوا السيرفر (كان بيحصل ويسيب الغلاف ناقص)
+      if (isPdfFile(file)) await genCoverFor(saved, file);
+      resolve(true);
+    };
+    xhr.onerror = () => { ui.fail('مشكلة شبكة أثناء الرفع'); resolve(false); };
+    xhr.send(file);
+  });
+}
+async function uploadFiles(files) {
+  if (!state.sel) { toast('اختار خانة من الشجرة الأول', 'err'); return; }
+  if (!files || !files.length) return;
+  const sc = JSON.parse(JSON.stringify(state.sel.sc));
+  let ok = 0, bad = 0;
+  for (const f of files) {
+    if (f.size > MAX_BYTES) { addUploadRow(f).fail(f.name + ': ' + LIMIT_MSG); bad++; continue; }
+    if (!f.size) { addUploadRow(f).fail(f.name + ': الملف فاضي'); bad++; continue; }
+    const r = await uploadOne(f, sc);
+    if (r) ok++; else bad++;
+  }
+  clearTreeCache(); renderTree(); renderMain();
+  if (ok) toast('اترفع ' + ok + ' ملف' + (bad ? ' · فشل ' + bad : ''), bad ? '' : 'ok');
+}
+function handleDrop(dt, node) {
+  if (!dt || !dt.files || !dt.files.length) return;
+  state.sel = { key: node.key, sc: node.sc, label: node.label, path: pathOf(node) };
+  state.upTerm = (node.sc && node.sc.term) || '';
+  state.open.add(node.key);
+  renderTree(); renderMain();
+  uploadFiles(Array.from(dt.files));
+}
+
+
+/* ================= ترتيب الصفوف والمواد + رجوع بالجملة ================= */
+async function moveStage(levelId, name, dir) {
+  const lv = levelOf(levelId); if (!lv) return;
+  const a = (lv.stages || []).slice();
+  const i = a.indexOf(name), j = i + dir;
+  if (i < 0 || j < 0 || j >= a.length) return;
+  [a[i], a[j]] = [a[j], a[i]];
+  lv.stages = a;
+  try { await saveTree(); } catch (e) { return toast('مش قادر يحفظ الترتيب: ' + e.message, 'err'); }
+  toast('اتغيّر ترتيب الصفوف', 'ok');
+  renderTree();
+}
+async function moveSubject(sc, name, dir) {
+  if (sc.level === 'university') return;
+  const key = subjectsKey(sc); if (!key) return;
+  const list = currentSubjectList(sc).slice();
+  const i = list.indexOf(name), j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  state.tree.subjects[key] = list;
+  try { await saveTree(); } catch (e) { return toast('مش قادر يحفظ الترتيب: ' + e.message, 'err'); }
+  toast('اتغيّر ترتيب المواد', 'ok');
+  renderTree();
+}
+async function restoreStageItems(levelId, stage) {
+  const n = await countServer(levelId, { stage: stage, active: false });
+  if (n === null) return toast('مش قادر أعدّ العناصر المؤرشفة', 'err');
+  if (n === 0) return toast('مفيش عناصر مؤرشفة في الصف ده', '');
+  const ok = await confirmDialog({
+    title: 'رجّع كل عناصر الصف',
+    body: 'هيرجع ' + n + ' عنصر محتوى مؤرشف في «' + stage + '» يظهر تاني في التطبيق.',
+    ok: 'رجّعهم كلهم'
+  });
+  if (!ok) return;
+  const u = await sb.from('content_items').update({ active: true }).eq('level', levelId).eq('stage', stage).eq('active', false);
+  if (u.error) return toast('مش قادر: ' + u.error.message, 'err');
+  toast('رجع ' + n + ' عنصر', 'ok');
+  await reload(false);
+}
+
+
+/* ================= السنة الدراسية والأرشفة =================
+   السنة الحالية مشتركة: app_config.current_year — نفس المفتاح اللي التطبيق بيقراه.
+   تغيير السنة بيخفي محتوى السنين التانية من الطالب، والمحتوى ما بيتمسحش.
+   العناصر اللي من غير سنة بتفضل ظاهرة في كل السنين، فبنحذّر منها هنا. */
+async function countYearEq(val) {
+  const r = await sb.from('content_items').select('id', { count: 'exact', head: true }).eq('academic_year', val);
+  return r.error ? null : (r.count || 0);
+}
+async function countYearNone() {
+  const r = await sb.from('content_items').select('id', { count: 'exact', head: true }).is('academic_year', null);
+  return r.error ? null : (r.count || 0);
+}
+async function loadYear() {
+  const r = await sb.from('app_config').select('value').eq('key', 'current_year');
+  state.year = (r.data && r.data[0] && r.data[0].value != null) ? String(r.data[0].value) : '';
+  await renderYear();
+}
+async function renderYear() {
+  const bar = $('#yearBar'); if (!bar) return;
+  bar.hidden = false;
+  $('#yearNow').textContent = state.year || 'غير محددة';
+  const meta = $('#yearMeta');
+  meta.textContent = 'بيتحسب من السيرفر…';
+  const none = await countYearNone();
+  const same = state.year ? await countYearEq(state.year) : null;
+  if (none === null) { meta.textContent = 'مش قادر أعدّ العناصر.'; return; }
+  let html = '<div class="hold">أرشفة السنة الدراسية موقوفة: مش هتتفعّل غير قرب آخر الترم التاني (أبريل/مايو) بطلب من مستر أحمد. السنة الحالية زي ما هي، ومفيش محتوى بيتخفي. باقي أدوات إدارة العناصر شغالة زي ما هي.</div>';
+  if (!state.year) {
+    html = 'مفيش سنة محددة على السيرفر — التطبيق مش هيفلتر حاجة.';
+  } else {
+    html = 'عناصر سنة ' + esc(state.year) + ': ' + (same === null ? '؟' : same)
+      + ' · عناصر من غير سنة: ' + none;
+    if (none > 0) html += '<div class="warn">العناصر اللي من غير سنة بتفضل ظاهرة في كل السنين — حدّد سنة كل واحد منهم قبل ما تقلب السنة.</div>';
+  }
+  if (none > 0) html += '<div style="margin-top:3px">حدّد سنة كل ملف من زرار «السنة» جنبه — مفيش تخصيص جماعي.</div>';
+  meta.innerHTML = html;
+  const yb = $('#yearBtn');
+  if (yb) {
+    yb.disabled = true;
+    yb.title = 'مقفول: تغيير السنة = أرشفة، ومؤجل لآخر الترم التاني (أبريل/مايو) بطلب مستر أحمد؛ ولسه محتاج تجربة سلوك ظهور السنة للطالب';
+    yb.style.opacity = '.45';
+    yb.style.cursor = 'not-allowed';
+  }
+}
+function nextYearGuess() {
+  const n = Number(state.year);
+  return String(Number.isFinite(n) && n > 1900 ? n + 1 : (new Date().getFullYear() + 1));
+}
+async function setItemYear(it) {
+  const cur = it.academic_year ? String(it.academic_year) : '';
+  const v = await promptDialog({
+    title: 'سنة العنصر',
+    label: 'السنة الدراسية (٤ أرقام)',
+    value: cur,
+    placeholder: state.year || '2027'
+  });
+  if (v === null) return;
+  const val = v.trim();
+  if (!/^[0-9]{4}$/.test(val)) return toast('السنة لازم تكون ٤ أرقام، مثال 2027', 'err');
+  const num = Number(val);
+  if (num < 2000 || num > 2100) return toast('السنة بعيدة عن المعقول — راجعها قبل الحفظ.', 'err');
+  if (val === cur) return;
+  // حماية: بنقول بالاسم إيه اللي هيحصل للطالب قبل ما نكتب
+  const effect = (state.year && val !== state.year)
+    ? 'العنصر ده هيختفي من التطبيق عند الطلبة، لأن السنة الحالية ' + state.year + ' — وبيرجع يظهر لما السنة ترجع ' + val + '.'
+    : (state.year ? 'العنصر ده هيظهر للطلبة في السنة الحالية ' + state.year + '.' : 'السنة الحالية مش محددة على السيرفر، فالتأثير على الطلبة مش معروف دلوقتي.');
+  const ok = await confirmDialog({
+    title: 'تحديد سنة العنصر',
+    ok: 'حدّد السنة',
+    body: '«' + (it.title || 'بدون اسم') + '» هيتحول من «' + (cur || 'بدون سنة') + '» لـ«' + val + '». ' + effect
+  });
+  if (!ok) return;
+  try { it = await forTrackEdit(it); } catch (e) { return toast('مش قادر يعمل نسخة للشعبة: ' + e.message, 'err'); }
+  const r = await sb.from('content_items').update({ academic_year: val }).eq('id', it.id);
+  if (r.error) return toast('مش قادر: ' + r.error.message, 'err');
+  it.academic_year = val;
+  toast('سنة العنصر بقت ' + val, 'ok');
+  renderMain();
+  await renderYear();
+}
+async function changeYear() {
+  const v = await promptDialog({ title: 'تغيير السنة الدراسية', label: 'السنة الجديدة (٤ أرقام)', value: nextYearGuess(), placeholder: '2028' });
+  if (!v) return;
+  const val = v.trim();
+  if (!/^[0-9]{4}$/.test(val)) return toast('السنة لازم تكون ٤ أرقام، مثال 2028', 'err');
+  if (val === state.year) return toast('دي نفس السنة الحالية', '');
+  const none = await countYearNone();
+  const ok = await confirmDialog({
+    title: 'تغيير السنة الدراسية',
+    danger: true,
+    ok: 'غيّر السنة',
+    body: 'السنة الحالية هتتحول من «' + (state.year || 'غير محددة') + '» لـ«' + val + '». المحتوى اللي مش على السنة الجديدة هيختفي من التطبيق عند الطلبة، وما بيتمسحش — بيرجع لما ترجّع السنة.'
+      + (none ? ' وخد بالك: ' + none + ' عنصر من غير سنة هيفضل ظاهر في كل السنين.' : '')
+  });
+  if (!ok) return;
+  const r = await sb.from('app_config').upsert({ key: 'current_year', value: val }, { onConflict: 'key' });
+  if (r.error) return toast('مش قادر يغيّر السنة: ' + r.error.message, 'err');
+  state.year = val;
+  toast('السنة بقت ' + val, 'ok');
+  await renderYear();
+}
+
+/* ================= النصوص والشريط السفلي وأسعار الطباعة =================
+   التخزين: ui_home.texts، ui_home.chrome، و app_config.print_prices.
+   قاعدة الدمج: أي مفتاح غايب أو فاضي = القيمة الافتراضية (شكل التطبيق الحالي).
+   أي مفتاح أو حقل مش في الشاشة دي بيتحفظ زي ما هو ومش بيتغيّر. */
+const SET_TEXTS = [
+  { k: 'term.thirdSecondary', label: 'اسم تالتة ثانوي (بدل كلمة الترم)', def: 'تالتة ثانوي' },
+  { k: 'screen.stages', label: 'عنوان شاشة الصفوف', def: 'الصفوف' },
+  { k: 'screen.subjects', label: 'عنوان شاشة المواد', def: 'المواد' },
+  { k: 'screen.units', label: 'عنوان شاشة الوحدات', def: 'الوحدات' },
+  { k: 'screen.lessons', label: 'عنوان شاشة الدروس', def: 'الدروس' },
+  { k: 'screen.chooseTerm', label: 'عنوان اختيار الفصل الدراسي', def: 'اختار الفصل الدراسي' },
+  { k: 'section.units', label: 'عنوان قسم الوحدات والدروس', def: 'الوحدات والدروس' },
+  { k: 'section.books', label: 'اسم قسم الكتب', def: 'الكتب' },
+  { k: 'section.memo', label: 'اسم قسم المذكرات', def: 'المذكرات' },
+  { k: 'section.review', label: 'اسم قسم المراجعات', def: 'المراجعات' },
+  { k: 'section.exam', label: 'اسم قسم الامتحانات', def: 'الامتحانات' },
+  { k: 'section.online', label: 'اسم قسم أونلاين', def: 'أونلاين' },
+  { k: 'section.gov', label: 'اسم قسم حكومي', def: 'حكومي' },
+  { k: 'print.pickStyle', label: 'نص اختيار طريقة الطباعة', def: 'دوس هنا عشان تختار الملف هيتطبع ازاي' },
+  { k: 'print.uploadTitle', label: 'عنوان رفع ملف للطباعة', def: 'حمّل ملف من جهازك' },
+  { k: 'print.uploadHint', label: 'النص تحت عنوان الرفع', def: 'اختار ملف واحد أو أكثر' },
+  { k: 'print.color', label: 'زر ألوان', def: 'ألوان' },
+  { k: 'print.bw', label: 'زر أبيض وأسود', def: 'أبيض وأسود' },
+  { k: 'print.sidesDouble', label: 'زر وش وضهر', def: 'وش وضهر' },
+  { k: 'print.sidesSingle', label: 'زر وش بس', def: 'وش بس' },
+  { k: 'print.packWrap', label: 'زر تغليف', def: 'تغليف' },
+  { k: 'print.packBox', label: 'زر تكعيب', def: 'تكعيب' },
+  { k: 'print.packStaple', label: 'زر تدبيس', def: 'تدبيس' },
+  { k: 'print.packNone', label: 'زر لا شيء', def: 'لا شيء' }
+];
+const SET_TABS_DEFAULT = [
+  { id: 'home', label: 'الرئيسية', icon: 'home', state: 0 },
+  { id: 'store', label: 'المتجر', icon: 'store', state: 0 },
+  { id: 'pen', label: 'الكتابة', icon: 'pen', state: 0 },
+  { id: 'books', label: 'الكتب', icon: 'books', state: 0 },
+  { id: 'print', label: 'طباعة', icon: 'print', state: 0 },
+  { id: 'library', label: 'المكتبة', icon: 'bookmark', state: 0 },
+  { id: 'camera', label: 'سكانر', icon: 'camera', state: 2 }
+];
+const SET_LOGO_DEFAULT = { side: 'mid', y: 50, size: 160 };
+const SET_LOGO_SIDES = [['mid', 'في النص'], ['right', 'يمين'], ['left', 'شمال']];
+const SET_LOGO_Y = [0, 100];
+const SET_LOGO_SIZE = [80, 320];
+const SET_ICONS = ['home', 'store', 'pen', 'books', 'print', 'bookmark', 'doc', 'bell', 'user', 'play', 'folder', 'eye', 'globe', 'book', 'camera', 'rotate', 'heart'];
+const SET_HEADER_ICONS = ['fav', 'bell', 'clock', 'account'];
+const SET_PRICES = [
+  { k: 'colorDouble', label: 'ألوان — وش وضهر', def: 65 },
+  { k: 'colorSingle', label: 'ألوان — وش بس', def: 60 },
+  { k: 'bwDouble', label: 'أبيض وأسود — وش وضهر', def: 50 },
+  { k: 'bwSingle', label: 'أبيض وأسود — وش بس', def: 45 },
+  { k: 'wrap', label: 'تغليف', def: 5 },
+  { k: 'box', label: 'تكعيب', def: 10 },
+  { k: 'staple', label: 'تدبيس', def: 0 }
+];
+
+function setMsg(txt, cls) {
+  const m = $('#setMsg');
+  if (!m) return;
+  m.textContent = txt || '';
+  m.className = 'set-msg ' + (cls || '');
+}
+function setIconOptions(cur) {
+  const list = SET_ICONS.slice();
+  if (cur && list.indexOf(cur) < 0) list.push(cur);
+  return list.map(n => '<option value="' + esc(n) + '"' + (n === cur ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
+}
+function renderSetTabs() {
+  const box = $('#setTabs');
+  if (!box) return;
+  box.innerHTML = state.setTabs.map((t, i) => {
+    const d = SET_TABS_DEFAULT.find(x => x.id === t.id) || { label: t.label, icon: t.icon };
+    const chips = [0, 1, 2].map(sv => '<button type="button" class="v' + sv + (Number(t.state) === sv ? ' on' : '') + '" data-st="' + sv + '" title="' + VIS_TITLE[sv] + '">'
+      + (sv === 0 ? '✓' : sv === 1 ? '👁' : '✗') + '</button>').join('');
+    return '<div class="tabrow" data-i="' + i + '">'
+      + '<span class="ord">' + (i + 1) + '</span>'
+      + '<input class="tab-label" maxlength="40" placeholder="' + esc(d.label || '') + '" value="' + esc(t.label || '') + '" title="اسم التاب">'
+      + '<select class="tab-icon" title="أيقونة التاب">' + setIconOptions(t.icon || (d.icon || '')) + '</select>'
+      + '<span class="vst wide">' + chips + '</span>'
+      + '<span class="tbtns"><button type="button" data-mv="-1" title="طلّع فوق">▲</button><button type="button" data-mv="1" title="نزّل تحت">▼</button></span>'
+      + '</div>';
+  }).join('');
+  Array.prototype.forEach.call(box.querySelectorAll('.tabrow'), (row, i) => {
+    row.querySelector('.tab-label').oninput = e => { state.setTabs[i].label = e.target.value; };
+    row.querySelector('.tab-icon').onchange = e => { state.setTabs[i].icon = e.target.value; };
+    Array.prototype.forEach.call(row.querySelectorAll('.vst button'), b => {
+      b.onclick = () => { state.setTabs[i].state = Number(b.dataset.st); renderSetTabs(); };
+    });
+    row.querySelector('[data-mv="-1"]').onclick = () => moveSetTab(i, -1);
+    row.querySelector('[data-mv="1"]').onclick = () => moveSetTab(i, 1);
+  });
+}
+function moveSetTab(i, d) {
+  const j = i + d, a = state.setTabs;
+  if (j < 0 || j >= a.length) return;
+  const t = a[i]; a[i] = a[j]; a[j] = t;
+  renderSetTabs();
+}
+async function openSettings() {
+  const u = await sb.from('app_config').select('value').eq('key', 'ui_home').limit(1);
+  if (u.error) return toast('مش قادر أقرا الإعدادات: ' + u.error.message, 'err');
+  const p = await sb.from('app_config').select('value').eq('key', 'print_prices').limit(1);
+  if (p.error) return toast('مش قادر أقرا أسعار الطباعة: ' + p.error.message, 'err');
+  const uiP = cfgParse((u.data && u.data[0]) ? u.data[0].value : null);
+  const prP = cfgParse((p.data && p.data[0]) ? p.data[0].value : null);
+  if (uiP.bad || prP.bad) return toast('إعدادات السيرفر مش JSON مقروء — الحفظ اتوقف عشان ما نمسحش حاجة', 'err');
+  const ui = uiP.obj;
+  const prices = prP.obj;
+  state.setBase = { ui: ui, prices: prices, uiString: uiP.wasString, pricesString: prP.wasString };
+  const texts = (ui.texts && typeof ui.texts === 'object' && !Array.isArray(ui.texts)) ? ui.texts : {};
+  const chrome = (ui.chrome && typeof ui.chrome === 'object' && !Array.isArray(ui.chrome)) ? ui.chrome : {};
+  state.setTabs = (Array.isArray(chrome.tabs) && chrome.tabs.length)
+    ? chrome.tabs.map(t => ({ id: String(t.id || ''), label: String(t.label || ''), icon: String(t.icon || ''), state: Number(t.state) || 0 }))
+    : JSON.parse(JSON.stringify(SET_TABS_DEFAULT));
+  const oldLogo = (chrome.logo && typeof chrome.logo === 'object') ? chrome.logo : {};
+  const logoSide = String(chrome.logoSide || oldLogo.side || SET_LOGO_DEFAULT.side);
+  const logoY = (chrome.logoY != null) ? chrome.logoY : (oldLogo.y != null ? oldLogo.y : SET_LOGO_DEFAULT.y);
+  const logoSize = (chrome.logoSize != null) ? chrome.logoSize : (oldLogo.size != null ? oldLogo.size : SET_LOGO_DEFAULT.size);
+  const curIcons = Array.isArray(chrome.headerIcons) ? chrome.headerIcons.map(String) : SET_HEADER_ICONS.slice();
+
+  const textFields = SET_TEXTS.map(t =>
+    '<label class="set-field"><span>' + esc(t.label) + '</span>'
+    + '<input data-text="' + esc(t.k) + '" maxlength="40" placeholder="' + esc(t.def) + '" value="' + esc(texts[t.k] || '') + '"></label>'
+  ).join('');
+  const priceFields = SET_PRICES.map(pr =>
+    '<label class="set-field"><span>' + esc(pr.label) + '</span>'
+    + '<input data-price="' + esc(pr.k) + '" inputmode="numeric" placeholder="' + esc(String(pr.def)) + '" value="' + esc(prices[pr.k] == null ? '' : String(prices[pr.k])) + '"></label>'
+  ).join('');
+
+  const host = $('#modalHost');
+  host.innerHTML = '<div class="modal"><div class="modal-card modal-wide">'
+    + '<h3>النصوص والشريط السفلي وأسعار الطباعة</h3>'
+    + '<p class="set-hint">أي خانة تسيبها فاضية أو ترجّعها زي اللي هي عليه = التطبيق يستخدم القيمة الافتراضية، واللي هي شكله الحالي بالحرف. '
+    + 'أي حاجة مش في الشاشة دي مش بتتغيّر، وأي مفتاح موجود مش من ضمنها بيفضل زي ما هو.</p>'
+    + '<div class="set-body">'
+    + '<section class="set-section"><h4>النصوص والأسماء</h4><div class="set-grid">' + textFields + '</div></section>'
+    + '<section class="set-section"><h4>الشريط السفلي</h4>'
+    + '<div class="tabhead"><span>#</span><span>اسم التاب</span><span>الأيقونة</span><span>الحالة</span><span>الترتيب</span></div>'
+    + '<div id="setTabs"></div></section>'
+    + '<section class="set-section"><h4>اللوجو</h4><div class="set-grid">'
+    + '<label class="set-field"><span>مكان اللوجو</span><select data-logo="side">'
+    + SET_LOGO_SIDES.map(p => '<option value="' + p[0] + '"' + (String(logoSide) === p[0] ? ' selected' : '') + '>' + esc(p[1]) + ' (' + p[0] + ')</option>').join('')
+    + '</select></label>'
+    + '<label class="set-field"><span>ارتفاع اللوجو (٠-١٠٠)</span><input data-logo="y" inputmode="numeric" placeholder="' + esc(String(SET_LOGO_DEFAULT.y)) + '" value="' + esc(String(logoY == null ? '' : logoY)) + '"></label>'
+    + '<label class="set-field"><span>حجم اللوجو (٨٠-٣٢٠)</span><input data-logo="size" inputmode="numeric" placeholder="' + esc(String(SET_LOGO_DEFAULT.size)) + '" value="' + esc(String(logoSize == null ? '' : logoSize)) + '"></label>'
+    + '</div>'
+    + '<div class="set-field" style="margin-top:14px"><span>أيقونات الهيدر (الترتيب زي ما هو)</span><div class="hicons">'
+    + SET_HEADER_ICONS.map(n => '<label class="hicon"><input type="checkbox" data-hicon="' + n + '"' + (curIcons.indexOf(n) >= 0 ? ' checked' : '') + '> ' + esc(n) + '</label>').join('')
+    + '</div></div>'
+    + '<div class="set-note">فاصل الشريط (divider): محفوظ زي ما هو (' + (chrome.divider === false ? 'مقفول' : 'مفتوح') + ') — التطبيق هيربطه بعدين.</div>'
+    + '</section>'
+    + '<section class="set-section"><h4>أسعار الطباعة</h4><div class="set-grid">' + priceFields + '</div></section>'
+    + '</div>'
+    + '<div class="set-foot"><button class="btn btn-primary" id="setSave">حفظ</button>'
+    + '<button class="btn btn-ghost" id="setCancel">إلغاء</button>'
+    + '<span class="set-msg" id="setMsg"></span></div>'
+    + '</div></div>';
+  renderSetTabs();
+  $('#setCancel').onclick = () => { host.innerHTML = ''; };
+  $('#setSave').onclick = () => saveSettings();
+}
+function arNum(n) { return String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]); }
+function intOrNull(v) {
+  const t = String(v == null ? '' : v).trim();
+  if (t === '') return null;
+  const n = Number(t);
+  if (!isFinite(n) || Math.floor(n) !== n || n < 0) return NaN;
+  return n;
+}
+/* ================= مسودة اللوحة ← «تطبيق ونشر للكل» (بند ١٨) =================
+   أي حفظ من اللوحة بيكتب في مفتاح مسودة خاص بيها: app_config.panel_draft.
+   التطبيق مش بيقرا المفتاح ده، فالطلبة مش بيتأثروا بأي ضغطة غلط.
+   النشر بيحصل بس من زرار «تطبيق ونشر للكل»، وبيعمل: نسخة من الحالي في ui_home_prev،
+   يزوّد ui_home_version، يكتب المفتاح الحقيقي، وبعدها قراءة راجعة للمقارنة.
+   بوابة: لو التطبيق عنده مسودة لسه مش مطبقة، النشر يتوقف. */
+const DRAFT_KEY = 'panel_draft';
+const LIVE_UI = 'ui_home';
+const LIVE_PRICES = 'print_prices';
+const LIVE_TREE = 'tree';
+const DRAFT_SECTIONS = [
+  { k: 'ui', live: LIVE_UI, label: 'النصوص والشريط واللوجو' },
+  { k: 'prices', live: LIVE_PRICES, label: 'أسعار الطباعة' },
+  { k: 'tree', live: LIVE_TREE, label: 'الشجرة' }
+];
+
+async function cfgReadKey(key) {
+  const r = await sb.from('app_config').select('key,value').eq('key', key).limit(1);
+  if (r.error) throw new Error('مش قادر أقرا ' + key + ': ' + r.error.message);
+  const row = (r.data && r.data[0]) ? r.data[0] : null;
+  return { row: row, value: row ? row.value : null, missing: !row };
+}
+async function cfgWriteKey(key, value) {
+  const r = await sb.from('app_config').upsert({ key: key, value: value }, { onConflict: 'key' });
+  if (r.error) throw new Error('مش قادر أكتب ' + key + ': ' + r.error.message);
+}
+function sigOf(v) {
+  try { return JSON.stringify(cfgParse(v).obj); } catch (e) { return String(v); }
+}
+function draftSections() {
+  const d = state.draft || {};
+  return DRAFT_SECTIONS.filter(x => d[x.k] != null);
+}
+function draftHasContent(d) {
+  return !!d && DRAFT_SECTIONS.some(x => d[x.k] != null);
+}
+async function loadPanelDraft() {
+  state.draft = null;
+  try {
+    const g = await cfgReadKey(DRAFT_KEY);
+    const p = cfgParse(g.value);
+    if (draftHasContent(p.obj)) state.draft = p.obj;
+  } catch (e) { state.draft = null; }
+  renderDraftBar();
+}
+async function savePanelDraft(patch, label) {
+  const cur = state.draft || {};
+  const next = Object.assign({}, cur, patch, { at: new Date().toISOString(), by: (state.me && state.me.email) || '' });
+  next.base = Object.assign({}, cur.base || {});
+  for (const sec of DRAFT_SECTIONS) {
+    if (patch[sec.k] == null || next.base[sec.k]) continue;
+    const g = await cfgReadKey(sec.live);
+    next.base[sec.k] = sigOf(g.value);
+  }
+  await cfgWriteKey(DRAFT_KEY, next);
+  state.draft = next;
+  renderDraftBar();
+  toast('اتحفظ في المسودة' + (label ? ' (' + label + ')' : '') + ' — لسه مش منشور للطلبة', 'ok');
+}
+async function discardPanelDraft() {
+  if (!draftHasContent(state.draft)) return toast('مفيش مسودة', 'err');
+  const ok = await confirmDialog({
+    title: 'إلغاء المسودة',
+    body: 'المسودة هتتشال، واللي في التطبيق للطلبة يفضل زي ما هو. مفيش حاجة هتتنشر.',
+    ok: 'الغي المسودة', danger: true
+  });
+  if (!ok) return;
+  await cfgWriteKey(DRAFT_KEY, {});
+  state.draft = null;
+  renderDraftBar();
+  toast('المسودة اتلغت — مفيش حاجة اتنشرت', 'ok');
+}
+function renderDraftBar() {
+  const bar = document.getElementById('draftBar');
+  const info = document.getElementById('draftInfo');
+  if (!bar) return;
+  const secs = draftSections();
+  if (!secs.length) { bar.style.display = 'none'; bar.hidden = true; return; }
+  bar.style.display = 'flex'; bar.hidden = false;
+  if (info) {
+    const when = state.draft && state.draft.at ? new Date(state.draft.at) : null;
+    const t = when && !isNaN(when) ? when.toLocaleString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '';
+    info.textContent = secs.map(x => x.label).join(' · ') + (t ? ' — آخر تعديل ' + t : '');
+  }
+}
+async function publishPanelDraft() {
+  const secs = draftSections();
+  if (!secs.length) return toast('مفيش مسودة تنشر', 'err');
+  if (state.drafts && state.drafts.length) {
+    return toast('فيه مسودة من التطبيق لسه مش مطبقة (' + state.drafts.join('، ') + ') — طبّقها أو الغيها من التطبيق الأول، وبعدين انشر. مفيش أي حاجة اتكتبت.', 'err');
+  }
+  const ok = await confirmDialog({
+    title: 'تطبيق ونشر للكل',
+    body: 'هيتنشر للطلبة دلوقتي: ' + secs.map(x => x.label).join(' · ') + '.\n'
+      + 'قبل الكتابة هنحفظ نسخة من الإعدادات الحالية في ui_home_prev ونزوّد ui_home_version، وبعد الكتابة هنقرا القيمة من السيرفر ونتأكد إنها زي المسودة بالحرف.',
+    ok: 'طبّق وانشر'
+  });
+  if (!ok) return;
+  const done = [], failed = [];
+  for (const sec of secs) {
+    try {
+      const live = await cfgReadKey(sec.live);
+      const liveSig = sigOf(live.value);
+      const baseSig = (state.draft.base || {})[sec.k];
+      if (baseSig && liveSig !== baseSig) {
+        throw new Error('القيمة الحقيقية اتغيرت بعد ما عملت المسودة — افتح القسم ده من جديد وعدّل، عشان ما نكتبش فوق تعديل أحدث');
+      }
+      const liveParsed = cfgParse(live.value);
+      const nextVal = cfgWrite(state.draft[sec.k], liveParsed.wasString);
+      if (sec.k === 'ui') {
+        if (!live.missing) await cfgWriteKey('ui_home_prev', live.value);
+        const vRow = await cfgReadKey('ui_home_version');
+        const vNum = Number(String(vRow.value == null ? '0' : vRow.value).replace(/"/g, '').trim()) || 0;
+        await cfgWriteKey(LIVE_UI, nextVal);
+        await cfgWriteKey('ui_home_version', String(vNum + 1));
+      } else {
+        await cfgWriteKey(sec.live, nextVal);
+      }
+      const back = await cfgReadKey(sec.live);
+      if (sigOf(back.value) !== sigOf(state.draft[sec.k])) {
+        throw new Error('القراءة الراجعة مختلفة عن المسودة — اتوقف ومفيش تأكيد');
+      }
+      done.push(sec.label);
+    } catch (e) {
+      failed.push(sec.label + ': ' + (e && e.message ? e.message : e));
+    }
+  }
+  if (done.length) {
+    const rest = Object.assign({}, state.draft);
+    DRAFT_SECTIONS.forEach(sec => {
+      if (done.indexOf(sec.label) >= 0) { delete rest[sec.k]; if (rest.base) delete rest.base[sec.k]; }
+    });
+    await cfgWriteKey(DRAFT_KEY, draftHasContent(rest) ? rest : {});
+    state.draft = draftHasContent(rest) ? rest : null;
+    renderDraftBar();
+  }
+  if (failed.length) return toast('اتنشر: ' + done.join('، ') + ' — وفشل: ' + failed.join(' | '), 'err');
+  toast('اتنشر للطلبة: ' + done.join(' · '), 'ok');
+  try { await reload(false); } catch (e) {}
+}
+
+async function saveSettings() {
+  const base = state.setBase || { ui: {}, prices: {} };
+  const curUi = base.ui || {}, curPrices = base.prices || {};
+  const curTexts = (curUi.texts && typeof curUi.texts === 'object') ? curUi.texts : {};
+  const curChrome = (curUi.chrome && typeof curUi.chrome === 'object') ? curUi.chrome : {};
+
+  // النصوص: مفتاح جديد ممنوع، وأي مفتاح مش في المواصفة بيتحفظ زي ما هو
+  const nextTexts = Object.assign({}, curTexts);
+  let bad = '';
+  Array.prototype.forEach.call(document.querySelectorAll('#modalHost [data-text]'), inp => {
+    const k = inp.getAttribute('data-text');
+    const v = String(inp.value || '').trim();
+    const def = (SET_TEXTS.find(x => x.k === k) || {}).def || '';
+    if (v.length > 40) bad = bad || ('النص أطول من ٤٠ حرف: ' + k);
+    if (!v || v === def) delete nextTexts[k]; else nextTexts[k] = v;
+  });
+
+  // الأسعار: أرقام صحيحة موجبة
+  const nextPrices = Object.assign({}, curPrices);
+  Array.prototype.forEach.call(document.querySelectorAll('#modalHost [data-price]'), inp => {
+    const k = inp.getAttribute('data-price');
+    const def = (SET_PRICES.find(x => x.k === k) || {}).def;
+    const n = intOrNull(inp.value);
+    if (Number.isNaN(n)) { bad = bad || ('السعر لازم رقم صحيح موجب: ' + k); return; }
+    nextPrices[k] = (n == null) ? def : n;
+  });
+
+  // اللوجو
+  const sideEl = document.querySelector('#modalHost [data-logo="side"]');
+  const yEl = document.querySelector('#modalHost [data-logo="y"]');
+  const sizeEl = document.querySelector('#modalHost [data-logo="size"]');
+  const side = sideEl ? String(sideEl.value || '').trim() : SET_LOGO_DEFAULT.side;
+  if (SET_LOGO_SIDES.every(p => p[0] !== side)) bad = bad || 'مكان اللوجو لازم يكون واحد من: mid / right / left';
+  const ny = yEl ? intOrNull(yEl.value) : null;
+  if (yEl && Number.isNaN(ny)) bad = bad || 'ارتفاع اللوجو لازم رقم صحيح';
+  else if (yEl && ny != null && (ny < SET_LOGO_Y[0] || ny > SET_LOGO_Y[1])) bad = bad || ('ارتفاع اللوجو لازم يكون بين ' + arNum(SET_LOGO_Y[0]) + ' و' + arNum(SET_LOGO_Y[1]));
+  const ns = sizeEl ? intOrNull(sizeEl.value) : null;
+  if (sizeEl && Number.isNaN(ns)) bad = bad || 'حجم اللوجو لازم رقم صحيح';
+  else if (sizeEl && ns != null && (ns < SET_LOGO_SIZE[0] || ns > SET_LOGO_SIZE[1])) bad = bad || ('حجم اللوجو لازم يكون بين ' + arNum(SET_LOGO_SIZE[0]) + ' و' + arNum(SET_LOGO_SIZE[1]));
+
+  const prevIcons = Array.isArray(curChrome.headerIcons) ? curChrome.headerIcons.map(String) : SET_HEADER_ICONS.slice();
+  const picked = [];
+  Array.prototype.forEach.call(document.querySelectorAll('#modalHost [data-hicon]'), cb => { if (cb.checked) picked.push(cb.getAttribute('data-hicon')); });
+  const nextIcons = prevIcons.filter(n => picked.indexOf(n) >= 0).concat(picked.filter(n => prevIcons.indexOf(n) < 0));
+
+  const tabs = state.setTabs.map(t => ({ id: String(t.id || ''), label: String(t.label || ''), icon: String(t.icon || ''), state: Number(t.state) || 0 }));
+  const nextChrome = Object.assign({}, curChrome, {
+    tabs: tabs,
+    headerIcons: nextIcons,
+    headerStates: (curChrome.headerStates && typeof curChrome.headerStates === 'object' && !Array.isArray(curChrome.headerStates)) ? curChrome.headerStates : {},
+    logoSide: side || SET_LOGO_DEFAULT.side,
+    logoY: (ny == null) ? SET_LOGO_DEFAULT.y : ny,
+    logoSize: (ns == null) ? SET_LOGO_DEFAULT.size : ns,
+    divider: (typeof curChrome.divider === 'boolean') ? curChrome.divider : true
+  });
+  delete nextChrome.logo;
+
+  if (bad) return setMsg(bad, 'err');
+
+  const nextUi = Object.assign({}, curUi, { texts: nextTexts, chrome: nextChrome });
+
+  // التحقق: الحفظ مش بيمسح أي مفتاح موجود مش من ضمن اللي بنعدّله
+  const lost = [];
+  Object.keys(curUi).forEach(k => { if (!(k in nextUi)) lost.push('ui_home.' + k); });
+  Object.keys(curChrome).forEach(k => { if (k !== 'logo' && !(k in nextChrome)) lost.push('ui_home.chrome.' + k); });
+  Object.keys(curTexts).forEach(k => { if (!(k in nextTexts) && !SET_TEXTS.some(x => x.k === k)) lost.push('ui_home.texts.' + k); });
+  Object.keys(curPrices).forEach(k => { if (!(k in nextPrices)) lost.push('print_prices.' + k); });
+  if (lost.length) return setMsg('الحفظ اتوقف: هيتمسح ' + lost.join('، '), 'err');
+
+  try { if (!(await draftGuard())) return setMsg('الحفظ اتلغى — فيه مسودة مش مطبقة في التطبيق', 'err'); }
+  catch (e) { return setMsg('الحفظ اتلغى', 'err'); }
+
+  try {
+    await savePanelDraft({ ui: nextUi, prices: nextPrices }, 'النصوص والشريط');
+  } catch (e) {
+    return setMsg('مش قادر يحفظ المسودة: ' + (e && e.message ? e.message : e), 'err');
+  }
+  $('#modalHost').innerHTML = '';
+}
+
+/* ================= مسودة الترس ضد كتابة اللوحة =================
+   التطبيق عنده مسودة (screen_draft أو أي مفتاح فيه draft). لو فيه مسودة مش مطبقة،
+   اللوحة بتقول كده قبل أول حفظ في الجلسة، وتقدر تلغي الحفظ.
+   ملاحظة: شكل المسودة لسه مش معروف بالكامل، فالكشف بيدور على أي مفتاح فيه «draft»
+   وكمان ui_home.screen_draft. أول ما الباني يبعت الشكل، بيتظبط هنا. */
+async function loadDrafts() {
+  state.drafts = [];
+  try {
+    const r = await sb.from('app_config').select('key,value');
+    if (r.error) return;
+    (r.data || []).forEach(row => {
+      const k = String((row && row.key) || '');
+      if (k === DRAFT_KEY || k === PANEL_VIS_KEY || k.indexOf('panel_') === 0) return;   // مفاتيح اللوحة مش مسودات التطبيق
+      const rawV = row && row.value;
+      const v = cfgParse(rawV).obj;
+      const filled = rawV != null && (typeof rawV === 'object' ? Object.keys(rawV).length > 0 : String(rawV).trim() !== '');
+      if (!filled) return;
+      if (/draft/i.test(k)) state.drafts.push(k);
+      else if (k === 'ui_home' && v && v.screen_draft) {
+        const d = v.screen_draft;
+        if (typeof d !== 'object' || Object.keys(d).length) state.drafts.push('ui_home.screen_draft');
+      }
+    });
+  } catch (e) { state.drafts = []; }
+  // مسودة التطبيق الحقيقية بتتخزن في جدول screen_drafts (owner = المستخدم، screen = home_layout أو home_layout:<path>)
+  // لو الجدول مش متاح للقراءة من اللوحة، بنكمّل من غير بوابة بدل ما نعطّل الشغل.
+  try {
+    const sd = await sb.from('screen_drafts').select('*').limit(50);
+    if (!sd.error && Array.isArray(sd.data)) {
+      const myId = (state.me && state.me.id) ? String(state.me.id) : '';
+      sd.data.forEach(row => {
+        if (!row || typeof row !== 'object') return;
+        const owner = String(row.owner || row.user_id || row.uid || row.student_id || '');
+        if (myId && owner && owner !== myId) return;
+        const screen = String(row.screen || row.screen_key || row.key || '');
+        if (screen && screen.indexOf('home_layout') !== 0) return;
+        const payload = row.data || row.payload || row.cfg || row.value || row.draft;
+        const filled = payload != null && (typeof payload === 'object' ? Object.keys(payload).length > 0 : String(payload).trim() !== '');
+        if (!filled) return;
+        const tag = 'screen_drafts:' + (screen || 'home_layout');
+        if (state.drafts.indexOf(tag) < 0) state.drafts.push(tag);
+      });
+    }
+  } catch (e) { /* الجدول مش متاح — مفيش بوابة */ }
+}
+function draftGuard() {
+  if (!state.drafts || !state.drafts.length) return Promise.resolve(true);
+  if (state.draftAcked) return Promise.resolve(true);
+  return confirmDialog({
+    title: 'فيه مسودة مش مطبقة في التطبيق',
+    body: 'التطبيق عنده مسودة لسه ما اطبقتهاش (' + state.drafts.join('، ') + ').\n'
+      + 'الحفظ من اللوحة بينشر على طول، ومش بيشيل المسودة اللي في التطبيق.\n'
+      + 'لو كمّلت، ممكن المسودة القديمة تتداخل مع التغيير الجديد. الأفضل تطبّق أو تلغي المسودة من التطبيق الأول.',
+    ok: 'أعرف وأكمل'
+  }).then(ok => { if (ok) state.draftAcked = true; return !!ok; });
+}
+
+/* ================= تحرير الشجرة (app_config.tree) ================= */
+async function saveTree() {
+  if (!(await draftGuard())) throw new Error('اتلغى الحفظ — فيه مسودة مش مطبقة في التطبيق');
+  const levels = state.tree.levels.map(L => Object.assign({}, (state.levelExtra || {})[L.id] || {}, L));
+  const val = Object.assign({}, state.treeExtra || {}, {
+    levels: levels, subjects: state.tree.subjects, lessons: state.tree.lessons || {}, universities: state.tree.universities
+  });
+  await savePanelDraft({ tree: val }, 'الشجرة');
+  clearTreeCache();
+}
+async function loadTree() {
+  const r = await sb.from('app_config').select('key,value').eq('key', 'tree');
+  if (r.error) { state.tree = defaultTree(); return; }
+  if (r.data && r.data.length) {
+    const tp = cfgParse(r.data[0].value);
+    state.treeString = tp.wasString;
+    state.tree = normalizeTree(tp.bad ? {} : tp.obj);
+  } else {
+    state.treeString = false;
+    state.tree = defaultTree();
+  }
+}
+function subjectsKey(sc) { if (sc.level === 'university') return null; return sc.track ? (sc.level + '|' + sc.stage + '|' + sc.track) : (sc.level + '|' + sc.stage); }
+function currentSubjectList(sc) { return subjectsForNode({ level: sc.level, stage: sc.stage, track: sc.track, faculty: sc.faculty, year: sc.year, term: sc.term }); }
+
+/* مرحلة جديدة: بتتضاف على السيرفر زي باقي الشجرة، وبتتقرا بنفس شكل المستويات المدمجة.
+   مش بنلمس أي حقل قديم — saveTree بيحفظ الزيادات زي ما هي (treeExtra/levelExtra). */
+async function addLevel() {
+  const v = await promptDialog({ title: 'إضافة مرحلة جديدة', label: 'اسم المرحلة زي ما هيظهر في التطبيق', placeholder: 'مثال: رياض الأطفال' });
+  if (!v) return;
+  if ((state.tree.levels || []).some(L => L.name === v || L.short === v)) return toast('الاسم موجود بالفعل', 'err');
+  const id = 'lv' + Date.now().toString(36);
+  state.tree.levels = (state.tree.levels || []).concat([{ id: id, name: v, short: v, icon: 'user', stages: [], cardName: v, stretch: '' }]);
+  try { await saveTree(); } catch (e) { return toast('مش قادر يحفظ الشجرة: ' + e.message, 'err'); }
+  state.open.add('l|' + id);
+  clearTreeCache(); renderTree();
+  toast('اتضافت مرحلة: ' + v + ' — ضيف لها صفوف من «+»', 'ok');
+}
+
+async function addStage(levelId) {
+  const lv = levelOf(levelId);
+  if (!lv) return;
+  const v = await promptDialog({ title: 'إضافة صف / مرحلة جديدة', label: 'الاسم زي ما هيظهر في التطبيق', placeholder: 'مثال: الرابع' });
+  if (!v) return;
+  if ((lv.stages || []).indexOf(v) >= 0) return toast('الاسم موجود بالفعل', 'err');
+  lv.stages = (lv.stages || []).concat([v]);
+  try { await saveTree(); } catch (e) { return toast('مش قادر يحفظ الشجرة: ' + e.message, 'err'); }
+  toast('اتضاف: ' + v, 'ok'); renderTree();
+}
+async function addLesson(sc) {
+  const v = await promptDialog({ title: 'إضافة درس', label: 'اسم الدرس', placeholder: 'مثال: الدرس الأول' });
+  if (!v) return;
+  const k = sc.subject + '|' + sc.unit;
+  const cur = ((state.tree.lessons || {})[k] || []).map(String);
+  if (cur.indexOf(v) >= 0) return toast('الدرس موجود بالفعل', 'err');
+  state.tree.lessons = state.tree.lessons || {};
+  state.tree.lessons[k] = cur.concat([v]);
+  try { await saveTree(); } catch (e) { return toast('مش قادر يحفظ: ' + e.message, 'err'); }
+  toast('اتضاف درس: ' + v, 'ok');
+  state.open.add('n|' + sc.subject + '|' + sc.unit);
+  clearTreeCache(); renderTree();
+}
+async function addSubject(sc) {
+  if (sc.level === 'university') { toast('مواد الكلية مش بتتضاف من اللوحة — التطبيق بيقراها من محتواه ومن كروت الشاشة.', 'err'); return; }
+  const v = await promptDialog({ title: 'إضافة مادة', label: 'اسم المادة', placeholder: 'مثال: التاريخ' });
+  if (!v) return;
+  const key = subjectsKey(sc);
+  const list = currentSubjectList(sc);
+  if (list.indexOf(v) >= 0) return toast('المادة موجودة بالفعل', 'err');
+  state.tree.subjects[key] = list.concat([v]);
+  try { await saveTree(); } catch (e) { return toast('مش قادر يحفظ الشجرة: ' + e.message, 'err'); }
+  toast('اتضافت: ' + v, 'ok'); renderTree();
+}
+
+/* ---- مفاتيح المواد في الشجرة: التنقل والحذف مع تغيير اسم الصف ---- */
+function moveSubjectKeys(levelId, oldStage, newStage) {
+  const s = state.tree.subjects || (state.tree.subjects = {});
+  const pre = levelId + '|' + oldStage;
+  let moved = 0;
+  Object.keys(s).forEach(k => {
+    if (k === pre || k.indexOf(pre + '|') === 0) {
+      const nk = levelId + '|' + newStage + k.slice(pre.length);
+      s[nk] = s[k]; delete s[k]; moved++;
+    }
+  });
+  return moved;
+}
+function dropSubjectKeysForStage(levelId, stage) {
+  const s = state.tree.subjects || {};
+  const pre = levelId + '|' + stage;
+  let n = 0;
+  Object.keys(s).forEach(k => { if (k === pre || k.indexOf(pre + '|') === 0) { delete s[k]; n++; } });
+  return n;
+}
+function dropSubjectKeysForLevel(levelId) {
+  const s = state.tree.subjects || {};
+  const pre = levelId + '|';
+  let n = 0;
+  Object.keys(s).forEach(k => { if (k.indexOf(pre) === 0) { delete s[k]; n++; } });
+  return n;
+}
+/* الأعداد في رسايل التأكيد بتتقرأ من السيرفر، مش من ذاكرة اللوحة */
+async function countServer(levelId, extra) {
+  let q = sb.from('content_items').select('id', { count: 'exact', head: true }).eq('level', levelId);
+  const ex = extra || {};
+  Object.keys(ex).forEach(k => { q = q.eq(k, ex[k]); });
+  const r = await q;
+  return r.error ? null : (r.count || 0);
+}
+function countText(n) { return n === null || n === undefined ? 'عدد غير معروف من' : n; }
+
+async function renameNode(node) {
+  const e = node.edit;
+  if (!e) return;
+  if (e.type === 'subject' && e.levelId === 'university') return toast('مواد الكلية مش بتتعدل من هنا — التطبيق بيقراها من محتواه ومن كروت الشاشة.', 'err');
+  const v = await promptDialog({ title: 'إعادة تسمية', label: 'الاسم الجديد', value: node.label });
+  if (!v || v === node.label) return;
+  if (e.type === 'level') {
+    const lv = levelOf(e.id); if (!lv) return;
+    lv.name = v; lv.short = v;
+    try { await saveTree(); } catch (err) { return toast('مش قادر يحفظ: ' + err.message, 'err'); }
+  } else if (e.type === 'stage') {
+    const lv = levelOf(e.levelId); if (!lv) return;
+    const i = lv.stages.indexOf(e.name); if (i < 0) return;
+    const ok = await confirmDialog({
+      title: 'إعادة تسمية صف',
+      body: 'هيتغيّر اسم «' + e.name + '» لـ«' + v + '» في الشجرة، وهيتحدّث كمان في ' + countText(await countServer(e.levelId, { stage: e.name })) + ' عنصر محتوى مربوط بالصف ده، ومفاتيح مواد الصف هتتنقل للاسم الجديد.',
+      ok: 'غيّر الاسم'
+    });
+    if (!ok) return;
+    moveSubjectKeys(e.levelId, e.name, v);
+    lv.stages[i] = v;
+    try { await saveTree(); } catch (err) { return toast('مش قادر يحفظ: ' + err.message, 'err'); }
+    const u = await sb.from('content_items').update({ stage: v }).eq('level', e.levelId).eq('stage', e.name);
+    if (u.error) toast('الشجرة اتغيرت بس المحتوى ما اتحدّثش: ' + u.error.message, 'err');
+    state.items.forEach(it => { if (it.level === e.levelId && it.stage === e.name) it.stage = v; });
+  } else if (e.type === 'subject') {
+    const key = e.track ? (e.levelId + '|' + e.stage + '|' + e.track) : (e.levelId + '|' + e.stage);
+    const list = currentSubjectList({ level: e.levelId, stage: e.stage, track: e.track });
+    const i = list.indexOf(e.name);
+    if (i < 0) return toast('المادة مش في قائمة السيرفر — أضيفها الأول.', 'err');
+    const ok = await confirmDialog({
+      title: 'إعادة تسمية مادة',
+      body: 'هيتغيّر اسم «' + e.name + '» لـ«' + v + '»، وهيتحدّث في ' + countText(await countServer(e.levelId, { stage: e.stage, subject: e.name })) + ' عنصر محتوى في نفس الصف.',
+      ok: 'غيّر الاسم'
+    });
+    if (!ok) return;
+    list[i] = v; state.tree.subjects[key] = list;
+    try { await saveTree(); } catch (err) { return toast('مش قادر يحفظ: ' + err.message, 'err'); }
+    const u = await sb.from('content_items').update({ subject: v }).eq('level', e.levelId).eq('stage', e.stage).eq('subject', e.name);
+    if (u.error) toast('الشجرة اتغيرت بس المحتوى ما اتحدّثش: ' + u.error.message, 'err');
+    state.items.forEach(it => { if (it.level === e.levelId && it.subject === e.name) it.subject = v; });
+  }
+  toast('اتغيّر الاسم', 'ok'); renderTree();
+  if (state.sel) renderMain();
+}
+
+async function deleteNode(node) {
+  const e = node.edit;
+  if (!e) return;
+  if (e.type === 'level') {
+    const lv = levelOf(e.id); if (!lv) return;
+    const n = await countServer(e.id);
+    const ok = await confirmDialog({
+      title: 'حذف مرحلة', danger: true, ok: 'احذف المرحلة',
+      body: 'هتتشال «' + (lv.short || lv.name) + '» من الشجرة، و' + n + ' عنصر محتوى تحتها هيتأرشف (يتشال من التطبيق من غير ما يتمسح). تقدر ترجّعه من نفس الشاشة.'
+    });
+    if (!ok) return;
+    dropSubjectKeysForLevel(e.id);
+    if (state.levelExtra) delete state.levelExtra[e.id];
+    state.tree.levels = state.tree.levels.filter(L => L.id !== e.id);
+    try { await saveTree(); } catch (err) { return toast('مش قادر يحفظ: ' + err.message, 'err'); }
+    if (n !== 0) {
+      const u = await sb.from('content_items').update({ active: false }).eq('level', e.id);
+      if (u.error) toast('الشجرة اتغيرت بس الأرشفة ما تمتش: ' + u.error.message, 'err');
+      state.items.forEach(it => { if (it.level === e.id) it.active = false; });
+    }
+  } else if (e.type === 'stage') {
+    const lv = levelOf(e.levelId); if (!lv) return;
+    const n = await countServer(e.levelId, { stage: e.name });
+    const ok = await confirmDialog({
+      title: 'حذف صف', danger: true, ok: 'احذف الصف',
+      body: 'هيتشال «' + e.name + '» من «' + (lv.short || lv.name) + '»، و' + n + ' عنصر محتوى هيتأرشف (يتشال من التطبيق من غير ما يتمسح).'
+    });
+    if (!ok) return;
+    dropSubjectKeysForStage(e.levelId, e.name);
+    lv.stages = lv.stages.filter(s => s !== e.name);
+    try { await saveTree(); } catch (err) { return toast('مش قادر يحفظ: ' + err.message, 'err'); }
+    if (n !== 0) {
+      const u = await sb.from('content_items').update({ active: false }).eq('level', e.levelId).eq('stage', e.name);
+      if (u.error) toast('الشجرة اتغيرت بس الأرشفة ما تمتش: ' + u.error.message, 'err');
+      state.items.forEach(it => { if (it.level === e.levelId && it.stage === e.name) it.active = false; });
+    }
+  } else if (e.type === 'subject') {
+    if (e.levelId === 'university') return toast('مواد الكلية مش بتتحذف من هنا — التطبيق بيقراها من محتواه ومن كروت الشاشة.', 'err');
+    const key = e.track ? (e.levelId + '|' + e.stage + '|' + e.track) : (e.levelId + '|' + e.stage);
+    const list = currentSubjectList({ level: e.levelId, stage: e.stage, track: e.track });
+    const n = await countServer(e.levelId, { stage: e.stage, subject: e.name });
+    const ok = await confirmDialog({
+      title: 'حذف مادة', danger: true, ok: 'احذف المادة',
+      body: 'هتتشال «' + e.name + '» من الشجرة، و' + n + ' عنصر محتوى هيتأرشف. المحتوى نفسه مش هيتمسح.'
+    });
+    if (!ok) return;
+    state.tree.subjects[key] = list.filter(s => s !== e.name);
+    try { await saveTree(); } catch (err) { return toast('مش قادر يحفظ: ' + err.message, 'err'); }
+    if (n !== 0) {
+      const u = await sb.from('content_items').update({ active: false }).eq('level', e.levelId).eq('stage', e.stage).eq('subject', e.name);
+      if (u.error) toast('الشجرة اتغيرت بس الأرشفة ما تمتش: ' + u.error.message, 'err');
+      state.items.forEach(it => { if (it.level === e.levelId && it.subject === e.name) it.active = false; });
+    }
+  }
+  clearTreeCache(); toast('اتنفذ', 'ok'); renderTree();
+  if (state.sel) renderMain();
+}
+
+/* ================= الدخول والتشغيل ================= */
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) await enterApp(session); else showLogin();
+}
+function showLogin() { $('#app').hidden = true; $('#login').style.display = 'flex'; }
+async function enterApp(session) {
+  state.session = session; state.me = session.user;
+  $('#login').style.display = 'none';
+  $('#app').hidden = false;
+  $('#whoami').textContent = session.user.email || '';
+  await checkStaff();
+  await reload(false);
+}
+async function checkStaff() {
+  let staff = null;
+  try {
+    const a = await sb.rpc('is_staff', { roles: ['owner', 'admin'] });
+    if (!a.error) staff = !!a.data;
+    else { const b = await sb.rpc('is_staff', {}); if (!b.error) staff = !!b.data; }
+  } catch (e) { staff = null; }
+  state.isStaff = staff;
+  const p = $('#staffPill');
+  if (staff === true) { p.className = 'pill ok'; p.textContent = 'موظف المكتبة'; }
+  else if (staff === false) { p.className = 'pill bad'; p.textContent = 'الحساب مش موظف'; }
+  else { p.className = 'pill'; p.textContent = 'صلاحية غير معروفة'; }
+  if (staff === false) banner('الحساب ده مش موظف في جدول staff — مش هتقدر تكتب. ادخل بحساب المكتبة.', 'err');
+}
+async function reload(showToast) {
+  if (state.loading) return;
+  state.loading = true;
+  banner('');
+  try {
+    await loadTree();
+    await loadVis();
+    await loadDrafts();
+    await loadPanelDraft();
+    state.visImportNote = true;
+    const r = await sb.from('content_items').select('*').order('added', { ascending: false }).limit(5000);
+    if (r.error) throw new Error(r.error.message);
+    state.items = r.data || [];
+    await loadYear();
+    try { await flushPendingCovers(true); } catch (e) {}
+    clearTreeCache();
+    renderTree(); renderMain();
+    if (state.drafts && state.drafts.length) banner('فيه مسودة في التطبيق لسه ما اتطبقتش (' + state.drafts.join('، ') + '). الحفظ من اللوحة بيدخل مسودة اللوحة عادي، بس زرار «تطبيق ونشر للكل» متوقف لحد ما تطبّق مسودة التطبيق أو تلغيها.', 'info');
+    else if (state.visImportNote) banner('حالات الظهور بتتحفظ في ui_home → visibility، وده نفس المفتاح اللي التطبيق بيقراه. ' + (state.visImported ? ('اتنقلت ' + state.visImported + ' حالة من الخريطة القديمة.') : ''), 'info');
+    if (showToast) toast('اتحدّث', 'ok');
+  } catch (e) {
+    banner('مش قادر يقرأ البيانات: ' + e.message, 'err');
+  } finally { state.loading = false; }
+}
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('#loginBtn'), msg = $('#loginMsg');
+  btn.disabled = true; btn.textContent = 'بيدخل…'; msg.className = 'msg';
+  const { data, error } = await sb.auth.signInWithPassword({ email: $('#email').value.trim(), password: $('#password').value });
+  btn.disabled = false; btn.textContent = 'دخول';
+  if (error) {
+    msg.className = 'msg show err';
+    const m = error.message || '';
+    if (/Invalid login credentials/i.test(m)) msg.textContent = 'البريد أو الباسورد غلط.';
+    else if (/Email not confirmed/i.test(m)) msg.textContent = 'الحساب لسه مش متأكد منه على السيرفر.';
+    else if (/rate limit|too many|429/i.test(m)) msg.textContent = 'محاولات كتير — استنى دقيقة وجرب.';
+    else if (/Failed to fetch|NetworkError|load failed/i.test(m)) msg.textContent = 'مفيش اتصال بالسيرفر.';
+    else msg.textContent = 'مش قادر يدخل: ' + m;
+    return;
+  }
+  $('#password').value = '';
+  await enterApp({ user: data.user, access_token: data.session ? data.session.access_token : SUPABASE_KEY });
+  if (data.session) state.session = data.session;
+});
+$('#logoutBtn').addEventListener('click', async () => {
+  await sb.auth.signOut();
+  state.items = []; state.sel = null; state.open.clear(); clearTreeCache();
+  showLogin();
+});
+$('#refreshBtn').addEventListener('click', () => reload(true));
+(function () {
+  const dp = document.getElementById('draftPublish');
+  const dd = document.getElementById('draftDiscard');
+  if (dp) dp.addEventListener('click', () => publishPanelDraft());
+  if (dd) dd.addEventListener('click', () => discardPanelDraft());
+})();
+$('#notifyBtn').addEventListener('click', () => sendNotifyAll());
+$('#settingsBtn').addEventListener('click', () => openSettings());
+$('#addLevelBtn').addEventListener('click', () => addLevel());
+$('#expandAll').addEventListener('click', () => {
+  const walk = nodes => nodes.forEach(n => { state.open.add(n.key); const k = childrenOf(n); if (k.length) walk(k); });
+  walk(rootNodes()); renderTree();
+});
+$('#collapseAll').addEventListener('click', () => { state.open.clear(); renderTree(); });
+$('#treeSearch').addEventListener('input', e => { state.q = e.target.value; renderTree(); });
+$('#yearBtn').addEventListener('click', () => changeYear());
+sb.auth.onAuthStateChange((evt, session) => { if (session) state.session = session; });
+
+boot();
+</script>
+</body>
+</html>
