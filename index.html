@@ -197,6 +197,7 @@
   .set-body{overflow:auto;padding:2px 22px 12px;min-height:0}
   .set-section{border-top:1px solid var(--line);padding:14px 0 8px}
   .set-sub{font-size:12.5px;font-weight:700;color:var(--brown);margin:14px 0 6px}
+  .tabvis{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink-soft);white-space:nowrap}
   .ex-card{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;background:#fffdf9}
   .ex-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
   .ex-head .ex-t{font-size:12px;color:var(--ink-soft);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -693,6 +694,7 @@ function normalizeTree(v) {
     universities: Array.isArray(v.universities) && v.universities.length ? v.universities : d.universities
   };
 }
+function uniById(id) { return ((state.tree && state.tree.universities) || []).find(u => String(u.id) === String(id)) || null; }
 function levelOf(id) { return (state.tree ? state.tree.levels : LEVELS0).find(L => L.id === id) || null; }
 function isThirdSec(levelId, stage) { return levelId === 'secondary' && stage === 'الثالث'; }
 function uniYears(faculty) {
@@ -1313,7 +1315,7 @@ function renderNode(node, depth) {
 
   // ✎ و🗑 بيظهروا بس للأنواع اللي ليها تنفيذ فعلي (مرحلة/صف/مادة).
   // سطر الكلية مكان فيه زرارين بيقولوا «اتنفذ» ومبيعملوش حاجة — اتشالوا.
-  const canEditNode = !!(node.edit && ['level', 'stage', 'subject'].indexOf(node.edit.type) >= 0);
+  const canEditNode = !!(node.edit && ['level', 'stage', 'subject', 'faculty'].indexOf(node.edit.type) >= 0);
   if (canEditNode || node.type === 'stage') {
     const acts = document.createElement('span'); acts.className = 'acts';
     const mkBtn = (txt, title, fn, disabled) => {
@@ -3058,12 +3060,15 @@ function renderSetTabs() {
       + '<input class="tab-label" maxlength="40" placeholder="' + esc(d.label || '') + '" value="' + esc(t.label || '') + '" title="اسم التاب">'
       + '<select class="tab-icon" title="أيقونة التاب">' + setIconOptions(t.icon || (d.icon || '')) + '</select>'
       + '<span class="vst wide">' + chips + '</span>'
+      + '<label class="tabvis" title="يظهر في الشريط السفلي"><input type="checkbox" data-vis="' + i + '"' + (t.visible === false ? '' : ' checked') + '> يظهر</label>'
       + '<span class="tbtns"><button type="button" data-mv="-1" title="طلّع فوق">▲</button><button type="button" data-mv="1" title="نزّل تحت">▼</button></span>'
       + '</div>';
   }).join('');
   Array.prototype.forEach.call(box.querySelectorAll('.tabrow'), (row, i) => {
     row.querySelector('.tab-label').oninput = e => { state.setTabs[i].label = e.target.value; };
     row.querySelector('.tab-icon').onchange = e => { state.setTabs[i].icon = e.target.value; };
+    const vis = row.querySelector('[data-vis]');
+    if (vis) vis.onchange = e => { state.setTabs[i].visible = !!e.target.checked; };
     Array.prototype.forEach.call(row.querySelectorAll('.vst button'), b => {
       b.onclick = () => { state.setTabs[i].state = Number(b.dataset.st); renderSetTabs(); };
     });
@@ -3091,8 +3096,8 @@ async function openSettings() {
   const texts = (ui.texts && typeof ui.texts === 'object' && !Array.isArray(ui.texts)) ? ui.texts : {};
   const chrome = (ui.chrome && typeof ui.chrome === 'object' && !Array.isArray(ui.chrome)) ? ui.chrome : {};
   state.setTabs = (Array.isArray(chrome.tabs) && chrome.tabs.length)
-    ? chrome.tabs.map(t => ({ id: String(t.id || ''), label: String(t.label || ''), icon: String(t.icon || ''), state: Number(t.state) || 0 }))
-    : JSON.parse(JSON.stringify(SET_TABS_DEFAULT));
+    ? chrome.tabs.map(t => ({ id: String(t.id || ''), label: String(t.label || ''), icon: String(t.icon || ''), state: Number(t.state) || 0, visible: (t.visible === false ? false : true) }))
+    : JSON.parse(JSON.stringify(SET_TABS_DEFAULT)).map(t => Object.assign({}, t, { visible: true }));
   const oldLogo = (chrome.logo && typeof chrome.logo === 'object') ? chrome.logo : {};
   const logoSide = String(chrome.logoSide || oldLogo.side || SET_LOGO_DEFAULT.side);
   const logoY = (chrome.logoY != null) ? chrome.logoY : (oldLogo.y != null ? oldLogo.y : SET_LOGO_DEFAULT.y);
@@ -3411,7 +3416,12 @@ async function saveSettings() {
   Array.prototype.forEach.call(document.querySelectorAll('#modalHost [data-hicon]'), cb => { if (cb.checked) picked.push(cb.getAttribute('data-hicon')); });
   const nextIcons = prevIcons.filter(n => picked.indexOf(n) >= 0).concat(picked.filter(n => prevIcons.indexOf(n) < 0));
 
-  const tabs = state.setTabs.map(t => ({ id: String(t.id || ''), label: String(t.label || ''), icon: String(t.icon || ''), state: Number(t.state) || 0 }));
+  /* كل تاب بيتبني فوق نسخته الأصلية عشان أي حقل مش في الشاشة (زي visible) ما يتمسحش */
+  const origTabs = Array.isArray(curChrome.tabs) ? curChrome.tabs : [];
+  const tabs = state.setTabs.map(t => {
+    const orig = origTabs.find(o => String(o.id) === String(t.id)) || {};
+    return Object.assign({}, orig, { id: String(t.id || ''), label: String(t.label || ''), icon: String(t.icon || ''), state: Number(t.state) || 0, visible: (t.visible === false ? false : true) });
+  });
   /* البانرات: بنكتب بس اللي اتغيّر، والباقي بيفضل زي ما هو */
   const banPatch = {};
   const b1El = document.querySelector('#modalHost [data-ban="badge1"]');
@@ -3590,6 +3600,12 @@ async function saveSettings() {
    وكمان ui_home.screen_draft. أول ما الباني يبعت الشكل، بيتظبط هنا. */
 async function loadDrafts() {
   state.drafts = [];
+  /* مسودة الترس بتتكتب في جدول screen_drafts (التطبيق بيقرا منه) — مش مفتاح في app_config.
+     من غير الفحص ده، النشر من اللوحة ممكن يكتب فوق مسودة الترس من غير ما حد ياخد باله. */
+  try {
+    const sd = await sb.from('screen_drafts').select('id', { count: 'exact', head: true });
+    if (!sd.error && Number(sd.count) > 0) state.drafts.push('مسودة الترس (' + sd.count + ')');
+  } catch (e) {}
   try {
     const r = await sb.from('app_config').select('key,value');
     if (r.error) return;
@@ -3776,6 +3792,26 @@ async function renameNode(node) {
     const u = await sb.from('content_items').update({ stage: v }).eq('level', e.levelId).eq('stage', e.name);
     if (u.error) toast('الشجرة اتغيرت بس المحتوى ما اتحدّثش: ' + u.error.message, 'err');
     state.items.forEach(it => { if (it.level === e.levelId && it.stage === e.name) it.stage = v; });
+  } else if (e.type === 'faculty') {
+    const u = uniById(e.uniId);
+    if (!u) return toast('الجامعة مش موجودة في الشجرة', 'err');
+    const list = Array.isArray(u.faculties) ? u.faculties : [];
+    const i = list.indexOf(e.name);
+    if (i < 0) return toast('الكلية مش في القائمة', 'err');
+    const n = await countServer('university', { stage: e.name });
+    const ok = await confirmDialog({
+      title: 'إعادة تسمية كلية',
+      body: 'هيتغيّر اسم «' + e.name + '» لـ«' + v + '»، وهيتحدّث في ' + countText(n) + ' عنصر محتوى في الكلية دي، وعدد سنوات الدراسة المسجّل للكلية هيتنقل للاسم الجديد.'
+    });
+    if (!ok) return;
+    /* عدد السنوات مفتاح زيادة في الشجرة — بيتنقل بالاسم، مش بيتمسح */
+    const yrs = state.treeExtra && state.treeExtra.uniYears;
+    if (yrs && typeof yrs === 'object' && yrs[e.name] != null) { yrs[v] = yrs[e.name]; delete yrs[e.name]; }
+    list[i] = v; u.faculties = list;
+    try { await saveTree(); } catch (err) { return toast('مش قادر يحفظ: ' + err.message, 'err'); }
+    const uu = await sb.from('content_items').update({ stage: v }).eq('level', 'university').eq('stage', e.name);
+    if (uu.error) toast('الشجرة اتغيرت بس المحتوى ما اتحدّثش: ' + uu.error.message, 'err');
+    state.items.forEach(it => { if (it.level === 'university' && it.stage === e.name) it.stage = v; });
   } else if (e.type === 'subject') {
     const key = e.track ? (e.levelId + '|' + e.stage + '|' + e.track) : (e.levelId + '|' + e.stage);
     const list = currentSubjectList({ level: e.levelId, stage: e.stage, track: e.track });
@@ -3832,6 +3868,25 @@ async function deleteNode(node) {
       const u = await sb.from('content_items').update({ active: false }).eq('level', e.levelId).eq('stage', e.name);
       if (u.error) toast('الشجرة اتغيرت بس الأرشفة ما تمتش: ' + u.error.message, 'err');
       state.items.forEach(it => { if (it.level === e.levelId && it.stage === e.name) it.active = false; });
+    }
+  } else if (e.type === 'faculty') {
+    const u = uniById(e.uniId);
+    if (!u) return toast('الجامعة مش موجودة في الشجرة', 'err');
+    const list = Array.isArray(u.faculties) ? u.faculties : [];
+    const i = list.indexOf(e.name);
+    if (i < 0) return toast('الكلية مش في القائمة', 'err');
+    const n = await countServer('university', { stage: e.name });
+    const ok = await confirmDialog({
+      title: 'حذف كلية', danger: true, ok: 'احذف الكلية',
+      body: 'هتتشال «' + e.name + '» من «' + (u.name || '') + '»، و' + countText(n) + ' عنصر محتوى تحتها هيتأرشف (يتشال من التطبيق من غير ما يتمسح).'
+    });
+    if (!ok) return;
+    u.faculties = list.filter(f => f !== e.name);
+    try { await saveTree(); } catch (err) { return toast('مش قادر يحفظ: ' + err.message, 'err'); }
+    if (n) {
+      const uu = await sb.from('content_items').update({ active: false }).eq('level', 'university').eq('stage', e.name);
+      if (uu.error) toast('الشجرة اتغيرت بس الأرشفة ما تمتش: ' + uu.error.message, 'err');
+      state.items.forEach(it => { if (it.level === 'university' && it.stage === e.name) it.active = false; });
     }
   } else if (e.type === 'subject') {
     if (e.levelId === 'university') return toast('مواد الكلية مش بتتحذف من هنا — التطبيق بيقراها من محتواه ومن كروت الشاشة.', 'err');
