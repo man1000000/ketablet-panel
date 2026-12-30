@@ -2834,6 +2834,7 @@ function palHas(i) { const n = Number(i); return Number.isFinite(n) && n >= 0 &&
 /* ===== البانرات الإضافية (chrome.extras) =====
    الشكل من الباني بالحرف: text, floor, ink, w, h, scale, ox, oy, badge, img, icon, state, shape.
    ترتيب المصفوفة = ترتيب الظهور. مفيش لينك ولا لون شارة منفصل — التطبيق مش بيعملهم. */
+function numStr(v) { return (v == null ? '' : String(v)); }
 const EXTRA_DEFAULT = { text: 'بانر جديد', floor: 5, ink: 0, w: 0, h: 0, scale: 100, ox: 0, oy: 0, badge: '', img: null, icon: 'bookmark', state: 0, shape: 'rect' };
 const EXTRA_SHAPES = [['rect', 'مستطيل'], ['round', 'حواف مدوّرة']];
 const EXTRA_STATES = [[0, 'ظاهر'], [1, 'باهت (مش بيتفتح)'], [2, 'مخفي']];
@@ -2894,6 +2895,45 @@ function syncExtras() {
     if (k === 'img') { state.extras[i][k] = raw.trim() === '' ? null : raw.trim(); return; }
     state.extras[i][k] = raw;
   });
+}
+
+/* مقاسات كروت الصفوف: books[].cards[].cfg — كلها بتترسم */
+const CARD_SIZE_FIELDS = [
+  ['h', 'الارتفاع (٠ = تلقائي)', '72'],
+  ['w', 'العرض (٠ = تلقائي)', '0'],
+  ['nameSize', 'حجم الاسم (sp)', '30'],
+  ['iconSize', 'حجم الأيقونة', '26'],
+  ['iconW', 'عرض الأيقونة', '44'],
+  ['iconH', 'ارتفاع الأيقونة', '44'],
+  ['iconX', 'إزاحة الأيقونة أفقية', '0'],
+  ['iconY', 'إزاحة الأيقونة رأسية', '0']
+];
+function gradeCardSizeBlock(i, name, cfg) {
+  const c = cfg || {};
+  return '<div class="set-sub">' + esc(name) + '</div><div class="set-grid">'
+    + CARD_SIZE_FIELDS.map(f => '<label class="set-field"><span>' + esc(f[1]) + '</span><input data-sz="books.cards.' + i + '.cfg.' + f[0] + '" inputmode="numeric" placeholder="' + f[2] + '" value="' + esc(numStr(c[f[0]])) + '"></label>').join('')
+    + '<label class="set-field"><span>موضع الأيقونة</span><select data-sz="books.cards.' + i + '.cfg.iconPos">'
+    + [['right', 'يمين'], ['left', 'شمال']].map(o => '<option value="' + o[0] + '"' + (String(c.iconPos || 'right') === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('')
+    + '</select></label>'
+    + '</div>';
+}
+
+/* شارة البانر: موضع وشكل وإزاحة — نفس حقول b1/b2 اللي التطبيق بيرسمها */
+const BADGE_POS = [['tr', 'فوق يمين'], ['tl', 'فوق شمال'], ['br', 'تحت يمين'], ['bl', 'تحت شمال']];
+const BADGE_SHAPES = [['rect', 'مستطيل'], ['round', 'حواف مدوّرة']];
+function badgeFields(prefix, chrome) {
+  const pos = String(chrome[prefix + 'BadgePos'] == null ? 'tr' : chrome[prefix + 'BadgePos']);
+  const shape = String(chrome[prefix + 'BadgeShape'] == null ? 'rect' : chrome[prefix + 'BadgeShape']);
+  return '<div class="set-sub">شارة ' + (prefix === 'b1' ? 'بانر الهيدر' : 'بانر المراحل') + '</div><div class="set-grid">'
+    + '<label class="set-field"><span>موضع الشارة</span><select data-sz="chrome.' + prefix + 'BadgePos">'
+    + BADGE_POS.map(o => '<option value="' + o[0] + '"' + (pos === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('')
+    + '</select></label>'
+    + '<label class="set-field"><span>شكل الشارة</span><select data-sz="chrome.' + prefix + 'BadgeShape">'
+    + BADGE_SHAPES.map(o => '<option value="' + o[0] + '"' + (shape === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('')
+    + '</select></label>'
+    + '<label class="set-field"><span>إزاحة الشارة أفقية</span><input data-sz="chrome.' + prefix + 'BadgeX" inputmode="numeric" placeholder="0" value="' + esc(numStr(chrome[prefix + 'BadgeX'])) + '"></label>'
+    + '<label class="set-field"><span>إزاحة الشارة رأسية</span><input data-sz="chrome.' + prefix + 'BadgeY" inputmode="numeric" placeholder="0" value="' + esc(numStr(chrome[prefix + 'BadgeY'])) + '"></label>'
+    + '</div>';
 }
 
 /* بانر شاشة الصفوف (books.top / books.bottom): نفس حقول التطبيق بالحرف */
@@ -3102,6 +3142,11 @@ async function openSettings() {
     + '</select></label>'
     + '<label class="set-field"><span>ارتفاع اللوجو (٠-١٠٠)</span><input data-logo="y" inputmode="numeric" placeholder="' + esc(String(SET_LOGO_DEFAULT.y)) + '" value="' + esc(String(logoY == null ? '' : logoY)) + '"></label>'
     + '<label class="set-field"><span>حجم اللوجو (٨٠-٣٢٠)</span><input data-logo="size" inputmode="numeric" placeholder="' + esc(String(SET_LOGO_DEFAULT.size)) + '" value="' + esc(String(logoSize == null ? '' : logoSize)) + '"></label>'
+    + '<label class="set-field"><span>مكان اللوجو أفقياً (٠-١٠٠)</span><input data-sz="chrome.logoX" inputmode="numeric" placeholder="50" value="' + esc(numOrEmpty(chrome.logoX)) + '"></label>'
+    + '<label class="set-field"><span>عرض كارت اللوجو ٪ (٤٠-٢٢٠)</span><input data-sz="chrome.logoCardW" inputmode="numeric" placeholder="100" value="' + esc(numOrEmpty(chrome.logoCardW)) + '"></label>'
+    + '<label class="set-field"><span>ارتفاع كارت اللوجو ٪ (٤٠-٢٢٠)</span><input data-sz="chrome.logoCardH" inputmode="numeric" placeholder="100" value="' + esc(numOrEmpty(chrome.logoCardH)) + '"></label>'
+    + '<label class="set-field"><span>سُمك إطار كارت اللوجو (٠-٨)</span><input data-sz="chrome.logoCardBorderW" inputmode="numeric" placeholder="1" value="' + esc(numOrEmpty(chrome.logoCardBorderW)) + '"></label>'
+    + '<label class="set-field"><span>ارتفاع شريط العنوان (٠-٢)</span><input data-sz="chrome.titleH" inputmode="numeric" placeholder="1" value="' + esc(numOrEmpty(chrome.titleH)) + '"></label>'
     + '</div>'
     + '<div class="set-field" style="margin-top:14px"><span>أيقونات الهيدر (الترتيب زي ما هو)</span><div class="hicons">'
     + SET_HEADER_ICONS.map(n => '<label class="hicon"><input type="checkbox" data-hicon="' + n + '"' + (curIcons.indexOf(n) >= 0 ? ' checked' : '') + '> ' + esc(n) + '</label>').join('')
@@ -3121,6 +3166,8 @@ async function openSettings() {
     + '<div class="set-sub">حجم البانر ومكانه</div><div class="set-grid">'
     + BAN_SIZE_FIELDS.map(f => '<label class="set-field"><span>' + esc(f.label) + '</span><input data-bansize="' + f.k + '" inputmode="numeric" placeholder="' + esc(f.ph) + '" value="' + esc(numOrEmpty(banCur[f.ban][f.key])) + '"></label>').join('')
     + '</div><div class="set-note">٠ في العرض/الارتفاع = حسب المحتوى، ١٠٠ في التكبير = زي ما هو، والإزاحة ٠ = مكانها الحالي.</div>'
+    + badgeFields('b1', chrome)
+    + badgeFields('b2', chrome)
     + '<div class="set-sub">ألوان البانرات</div><div class="set-grid">'
     + colFieldHtml('chrome.bannerFloor', 'أرضية بانر الهيدر', chrome.bannerFloor)
     + colFieldHtml('chrome.bannerInk', 'حبر بانر الهيدر (النص والشارة)', chrome.bannerInk)
@@ -3137,6 +3184,8 @@ async function openSettings() {
           + colFieldHtml('books.cards.' + i + '.cfg.iconColor', 'أيقونة — ' + nm, (c.cfg || {}).iconColor);
       }).join('') : '')
     + '</div><div class="set-note">دي الألوان الوحيدة اللي التطبيق بيرسمها فعلًا (بانرات الرئيسية وكروت شاشة الصفوف). كل لون بيتخزن رقم من قائمة التطبيق (٠–٤٥)، و«من غير لون» معناها يسيب الافتراضي.</div>'
+    + '<div class="set-sub">مقاسات كروت الصفوف</div>'
+    + (Array.isArray((ui.books || {}).cards) ? ui.books.cards.map((c, i) => gradeCardSizeBlock(i, String(((c.cfg || {}).name) || c.key || ('كارت ' + (i + 1))).trim(), c.cfg)).join('') : '')
     + '<div class="set-sub">بانرات شاشة الصفوف</div>'
     + bookBannerBlock('books.top', 'بانر فوق', (ui.books || {}).top)
     + bookBannerBlock('books.bottom', 'بانر تحت', (ui.books || {}).bottom)
@@ -3456,6 +3505,28 @@ async function saveSettings() {
     if (path.indexOf('chrome.extras.') === 0) return;   /* بتتجمع في بلوك البانرات الإضافية */
     if (path.indexOf('books.') === 0) { setPath(nextBooks, path.slice(6), now); booksTouched = true; }
     else if (path.indexOf('chrome.') === 0) { nextChrome[path.slice(7)] = now; }
+  });
+
+  /* المقاسات والمواضع (chrome.* و books.*) — بنكتب بس اللي اتغيّر */
+  Array.prototype.forEach.call(document.querySelectorAll('#modalHost [data-sz]'), el => {
+    const path = el.getAttribute('data-sz');
+    const isChrome = path.indexOf('chrome.') === 0;
+    const rel = isChrome ? path.slice(7) : path.slice(6);
+    const srcObj = isChrome ? curChrome : (curUi.books || {});
+    let curVal;
+    (function () { const parts = rel.split('.'); let x = srcObj; for (let i = 0; i < parts.length; i++) { if (x == null) { curVal = undefined; return; } x = x[parts[i]]; } curVal = x; })();
+    const raw = String(el.value == null ? '' : el.value).trim();
+    if (raw === '') return;
+    let val;
+    if (el.tagName === 'SELECT') val = raw;
+    else {
+      const n = Number(raw.replace(/[^\d.\-]/g, ''));
+      if (!isFinite(n)) { bad = bad || ('«' + path + '» لازم رقم'); return; }
+      val = (Math.round(n) === n) ? Math.round(n) : n;
+    }
+    if (String(val) === String(curVal)) return;
+    if (isChrome) nextChrome[rel] = val;
+    else { setPath(nextBooks, rel, val); booksTouched = true; }
   });
 
   /* البانرات الإضافية */
