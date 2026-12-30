@@ -670,12 +670,13 @@ function defaultTree() {
     subjects: {},
     lessons: {},
     universities: JSON.parse(JSON.stringify(UNIS0)),
-    shared: JSON.parse(JSON.stringify(SHARED_GROUPS0))
+    shared: JSON.parse(JSON.stringify(SHARED_GROUPS0)),
+    tracks: {}
   };
 }
 /* أي حقل في الشجرة اللوحة مش بتعدّله بيتحفظ زي ما هو ويرجع زي ما هو عند الحفظ.
    ده اللي بيمنع إن حفظ من اللوحة يمسح uniYears أو أي مفتاح/حقل زيادة. */
-const TREE_ROOT_KNOWN = ['levels', 'subjects', 'lessons', 'universities', 'shared'];
+const TREE_ROOT_KNOWN = ['levels', 'subjects', 'lessons', 'universities', 'shared', 'tracks'];
 const LEVEL_KNOWN = ['id', 'name', 'short', 'icon', 'stages', 'cardName', 'stretch'];
 /* خانتين «مشترك»: بناخد اللي على السيرفر زي ما هو (هوية، اسم، شعب، مواد)،
    ولو مفيش بنستخدم هويتين التطبيق. الحفظ بيرجّعهم زي ما هما. */
@@ -701,6 +702,29 @@ function sharedWrite() {
     return o;
   });
 }
+/* شعب المرحلة: tree.tracks = {"المستوى|المرحلة": ["أدبي", ...]} — ده اللي التطبيق بيقرا منه.
+   مفتاح مواد الشعبة لوحده مش بيعمل شعبة، والشعبة من غير مفتاح مواد بتظهر فاضية.
+   لو المفتاح ناقص أو فاضي التطبيق بيرجع الثلاثة المدمجين، فمش بنكتب مصفوفة فاضية أبدًا. */
+function tracksNormalize(v) {
+  const out = {};
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
+  Object.keys(v).forEach(k => {
+    if (Array.isArray(v[k])) out[String(k)] = v[k].map(String).filter(x => String(x).trim() !== '');
+  });
+  return out;
+}
+function tracksWrite() {
+  const t = tracksNormalize(state.tree && state.tree.tracks);
+  Object.keys(t).forEach(k => { if (!t[k].length) delete t[k]; });
+  return t;
+}
+function stageTracks(level, stage) {
+  const k = String(level) + '|' + String(stage);
+  const t = (state.tree && state.tree.tracks) || {};
+  const arr = Array.isArray(t[k]) ? t[k] : [];
+  if (arr.length) return arr.slice();
+  return isThirdSec(level, stage) ? TRACKS.slice() : [];
+}
 function normalizeTree(v) {
   const d = defaultTree();
   state.treeExtra = {};
@@ -710,6 +734,7 @@ function normalizeTree(v) {
   const levels = Array.isArray(v.levels) ? v.levels : (v.levels && Array.isArray(v.levels.levels) ? v.levels.levels : null);
   return {
     shared: sharedNormalize(v.shared),
+    tracks: tracksNormalize(v.tracks),
     levels: (levels && levels.length ? levels : d.levels).map(L => {
       const ex = {};
       Object.keys(L || {}).forEach(k => { if (LEVEL_KNOWN.indexOf(k) < 0) ex[k] = L[k]; });
@@ -886,7 +911,7 @@ function childrenOf(node) {
     }
   } else if (node.type === 'year' || node.type === 'stage') {
     if (node.type === 'stage' && isThirdSec(sc.level, sc.stage)) {
-      TRACKS.forEach(tr => {
+      stageTracks(sc.level, sc.stage).forEach(tr => {
         out.push(mkNode({ key: 'k|' + sc.stage + '|' + tr, type: 'track', label: 'شعبة ' + tr, icon: '🧭', cls: '', sc: { level: sc.level, stage: sc.stage, track: tr } }));
       });
       // خانتين المشترك — بتظهر في وضع الأدمن بس، والطلبة بيشوفوا ملفاتها جوه مواد الشعب
@@ -1347,7 +1372,7 @@ function renderNode(node, depth) {
   // ✎ و🗑 بيظهروا بس للأنواع اللي ليها تنفيذ فعلي (مرحلة/صف/مادة).
   // سطر الكلية مكان فيه زرارين بيقولوا «اتنفذ» ومبيعملوش حاجة — اتشالوا.
   const canEditNode = !!(node.edit && ['level', 'stage', 'subject', 'faculty'].indexOf(node.edit.type) >= 0);
-  if (canEditNode || node.type === 'stage') {
+  if (canEditNode || node.type === 'stage' || node.type === 'track') {
     const acts = document.createElement('span'); acts.className = 'acts';
     const mkBtn = (txt, title, fn, disabled) => {
       const b = document.createElement('button'); b.textContent = txt; b.title = title;
@@ -1363,6 +1388,10 @@ function renderNode(node, depth) {
       mkBtn('▲', 'طلّع فوق', () => moveStage(node.sc.level, node.label, -1), idx <= 0);
       mkBtn('▼', 'نزّل تحت', () => moveStage(node.sc.level, node.label, 1), idx < 0 || idx >= lv.stages.length - 1);
       mkBtn('↺', 'رجّع كل عناصر الصف المؤرشفة', () => restoreStageItems(node.sc.level, node.label));
+      if (isThirdSec(node.sc.level, node.sc.stage)) mkBtn('+ شعبة', 'إضافة شعبة للصف ده', () => addBranch(node.sc));
+    }
+    if (node.type === 'track') {
+      mkBtn('🗑', 'حذف الشعبة (المحتوى بيفضل مخزون ومخفي)', () => deleteBranch(node));
     }
     if (node.edit && node.edit.type === 'subject') {
       const list = currentSubjectList(node.sc);
@@ -1635,6 +1664,14 @@ function itemRow(it) {
   if (file) {
     const a = document.createElement('a'); a.className = 'btn btn-sm btn-ghost'; a.textContent = 'فتح'; a.href = file; a.target = '_blank'; a.rel = 'noopener';
     ops.appendChild(a);
+  }
+  const covBtn = document.createElement('button'); covBtn.className = 'btn btn-sm'; covBtn.textContent = 'غلاف';
+  covBtn.title = 'صورة غلاف للملف ده بدل اللي بيتعمل لوحده';
+  covBtn.onclick = () => pickCover(it); ops.appendChild(covBtn);
+  if (covUrl) {
+    const covClr = document.createElement('button'); covClr.className = 'btn btn-sm btn-ghost'; covClr.textContent = 'امسح الغلاف';
+    covClr.title = 'يشيل الغلاف ويرجع الافتراضي';
+    covClr.onclick = () => clearCover(it); ops.appendChild(covClr);
   }
   const ren = document.createElement('button'); ren.className = 'btn btn-sm'; ren.textContent = 'تسمية';
   ren.onclick = () => renameItem(it); ops.appendChild(ren);
@@ -2023,8 +2060,9 @@ function moveDialog(items) {
     const fillTracks = () => {
       trWrap.hidden = !isThird();
       if (!isThird()) { trEl.innerHTML = ''; fillSubjects(); return; }
-      trEl.innerHTML = TRACKS.map(t => '<option value="' + esc(t) + '">شعبة ' + esc(t) + '</option>').join('');
-      if (cur.track && TRACKS.indexOf(cur.track) >= 0) trEl.value = cur.track;
+      const tks = stageTracks(lvEl.value, stEl.value);
+      trEl.innerHTML = tks.map(t => '<option value="' + esc(t) + '">شعبة ' + esc(t) + '</option>').join('');
+      if (cur.track && tks.indexOf(cur.track) >= 0) trEl.value = cur.track;
       fillSubjects();
     };
     const fillSubjects = () => {
@@ -2453,7 +2491,8 @@ async function writeCoverFields(id, url) {
   const cur = await sb.from('content_items').select('data').eq('id', id).limit(1);
   if (cur.error) throw new Error('مش قادر أقرا الصف: ' + cur.error.message);
   const base = (cur.data && cur.data[0] && cur.data[0].data && typeof cur.data[0].data === 'object') ? cur.data[0].data : {};
-  const data = Object.assign({}, base, { cover: String(url), coverW: COVER_W });
+  /* coverW اتشال: مش موجود في التطبيق خالص — الحقل اللي التطبيق بيقراه هو cover بس */
+  const data = Object.assign({}, base, { cover: String(url) });
   const r = await sb.from('content_items').update({ data: data }).eq('id', id).select('id,data');
   if (r.error) throw new Error('كتابة الغلاف في الصف فشلت: ' + r.error.message);
   if (!r.data || !r.data.length) throw new Error('السيرفر ما أكّدش كتابة الغلاف في الصف');
@@ -2461,10 +2500,61 @@ async function writeCoverFields(id, url) {
   const chk = await sb.from('content_items').select('data').eq('id', id).limit(1);
   if (chk.error) throw new Error('مش قادر أتأكد من الغلاف: ' + chk.error.message);
   const got = (chk.data && chk.data[0] && chk.data[0].data && typeof chk.data[0].data === 'object') ? chk.data[0].data : {};
-  if (String(got.cover || '') !== String(url) || Number(got.coverW) !== Number(COVER_W)) {
+  if (String(got.cover || '') !== String(url)) {
     throw new Error('الغلاف مش متسجل في الصف بعد الكتابة');
   }
   return got;
+}
+/* غلاف من صورة: بيرفع الصورة على نفس bucket الأغلفة وبيكتب data.cover على الصف ده بس */
+async function setCoverFromImage(it, file) {
+  const id = String(it.id || '');
+  const ext = ((file.name || '').split('.').pop() || 'jpg').toLowerCase();
+  const key = 'covers/' + id + '-' + Date.now().toString(36) + '.' + ext;
+  const token = state.session ? state.session.access_token : SUPABASE_KEY;
+  const res = await fetch(SUPABASE_URL + '/storage/v1/object/' + BUCKET + '/' + key, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + token, 'Content-Type': file.type || 'application/octet-stream' },
+    body: file
+  });
+  if (!res.ok) throw new Error('رفع الصورة فشل (' + res.status + ')');
+  const url = SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + key;
+  const data = await writeCoverFields(id, url);
+  applyCoverLocally(id, data);
+  return url;
+}
+function pickCover(it) {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = async () => {
+    const f = inp.files && inp.files[0];
+    if (!f) return;
+    try {
+      await setCoverFromImage(it, f);
+      toast('اتغيّر الغلاف', 'ok'); renderMain();
+    } catch (e) { toast('مش قادر يغيّر الغلاف: ' + e.message, 'err'); }
+  };
+  inp.click();
+}
+/* مسح الغلاف = شيل data.cover من الصف، والتطبيق بيرجع يرسم الافتراضي. الصورة بتفضل في التخزين. */
+async function clearCover(it) {
+  const id = String(it.id || '');
+  const ok = await confirmDialog({
+    title: 'مسح الغلاف',
+    body: 'هيتشال الغلاف من الملف ده، والتطبيق هيرجع يرسم الغلاف الافتراضي. صورة الغلاف نفسها بتفضل في التخزين — مفيش ملف بيتمسح.',
+    ok: 'امسح الغلاف'
+  });
+  if (!ok) return;
+  const cur = await sb.from('content_items').select('data').eq('id', id).limit(1);
+  if (cur.error) return toast('مش قادر أقرا الصف: ' + cur.error.message, 'err');
+  const base = (cur.data && cur.data[0] && cur.data[0].data && typeof cur.data[0].data === 'object') ? Object.assign({}, cur.data[0].data) : {};
+  delete base.cover;
+  const r = await sb.from('content_items').update({ data: base }).eq('id', id).select('id,data');
+  if (r.error) return toast('مش قادر يمسح الغلاف: ' + r.error.message, 'err');
+  const chk = await sb.from('content_items').select('data').eq('id', id).limit(1);
+  const got = (chk.data && chk.data[0] && chk.data[0].data && typeof chk.data[0].data === 'object') ? chk.data[0].data : {};
+  if (got.cover) return toast('الغلاف لسه متسجل — المحاولة ما نجحتش', 'err');
+  applyCoverLocally(id, got);
+  toast('اتمسح الغلاف', 'ok'); renderMain();
 }
 function applyCoverLocally(id, data) {
   const live = state.items.find(x => x.id === id);
@@ -3659,7 +3749,7 @@ async function saveTree() {
   const levels = state.tree.levels.map(L => Object.assign({}, (state.levelExtra || {})[L.id] || {}, L));
   const val = Object.assign({}, state.treeExtra || {}, {
     levels: levels, subjects: state.tree.subjects, lessons: state.tree.lessons || {}, universities: state.tree.universities,
-    shared: sharedWrite()
+    shared: sharedWrite(), tracks: tracksWrite()
   });
   await savePanelDraft({ tree: val }, 'الشجرة');
   clearTreeCache();
@@ -3715,6 +3805,44 @@ async function addLesson(sc) {
   toast('اتضاف درس: ' + v, 'ok');
   state.open.add('n|' + sc.subject + '|' + sc.unit);
   clearTreeCache(); renderTree();
+}
+/* ===== الشعب: إضافة وحذف =====
+   الحذف بيمسح الاسم من tree.tracks بس — مفتاح المواد والمحتوى بيفضلوا مخزونين ومخفيين. */
+async function addBranch(sc) {
+  const v = await promptDialog({ title: 'إضافة شعبة', label: 'اسم الشعبة زي ما هيظهر في التطبيق', placeholder: 'مثال: علمي' });
+  if (!v) return;
+  const name = String(v).trim();
+  if (!name) return;
+  const cur = stageTracks(sc.level, sc.stage);
+  if (cur.indexOf(name) >= 0) return toast('الشعبة موجودة بالفعل', 'err');
+  const k = String(sc.level) + '|' + String(sc.stage);
+  state.tree.tracks = state.tree.tracks || {};
+  state.tree.tracks[k] = cur.concat([name]);
+  const sk = k + '|' + name;
+  state.tree.subjects = state.tree.subjects || {};
+  if (!Array.isArray(state.tree.subjects[sk])) state.tree.subjects[sk] = [];
+  try { await saveTree(); } catch (e) { return toast('مش قادر يحفظ الشجرة: ' + e.message, 'err'); }
+  clearTreeCache(); state.open.add('k|' + sc.stage + '|' + name); renderTree();
+  toast('اتضافت شعبة: ' + name + ' — ضيف لها مواد من «+»', 'ok');
+}
+async function deleteBranch(node) {
+  const sc = node.sc || {};
+  const name = String((node.edit && node.edit.name) || sc.track || '');
+  const cur = stageTracks(sc.level, sc.stage);
+  if (cur.indexOf(name) < 0) return toast('الشعبة مش في القايمة', 'err');
+  if (cur.length <= 1) return toast('مينفعش تتحذف آخر شعبة — التطبيق هيرجّع الشعب المدمجة لوحده. ضيف شعبة تانية الأول.', 'err');
+  const n = state.items.filter(it => String(it.level || '') === String(sc.level) && String(it.stage || '') === String(sc.stage) && String(dOf(it).track || '') === name).length;
+  const ok = await confirmDialog({
+    title: 'حذف شعبة', danger: true, ok: 'احذف الشعبة',
+    body: 'هتتشال «' + name + '» من قايمة الشعب. ' + n + ' عنصر محتوى بتاعها هيفضل مخزون ومخفي، وموادها هتفضل محفوظة. مفيش ملف هيتمسح.'
+  });
+  if (!ok) return;
+  const k = String(sc.level) + '|' + String(sc.stage);
+  state.tree.tracks = state.tree.tracks || {};
+  state.tree.tracks[k] = cur.filter(x => x !== name);
+  try { await saveTree(); } catch (e) { return toast('مش قادر يحفظ الشجرة: ' + e.message, 'err'); }
+  clearTreeCache(); renderTree(); if (state.sel) renderMain();
+  toast('اتشالت شعبة «' + name + '» — المحتوى محفوظ ومخفي', 'ok');
 }
 async function addSubject(sc) {
   if (sc.level === 'university') { toast('مواد الكلية مش بتتضاف من اللوحة — التطبيق بيقراها من محتواه ومن كروت الشاشة.', 'err'); return; }
